@@ -1,0 +1,123 @@
+import type { Messages } from "./en.js";
+
+export const es: Messages = {
+  "mode.practice": "Práctica",
+  "mode.assessment": "Evaluación",
+  "mode.practiceSummary":
+    "Esto es práctica. Puede haber pistas, puedes volver a intentarlo y tu contraparte te dará margen para recuperarte.",
+  "mode.assessmentSummary":
+    "Este es un intento calificado. Las pistas están desactivadas, no puedes reintentar desde los resultados y tu contraparte no te entrenará.",
+  "mode.sessionMode": "Modo de sesión",
+  "mode.chooseSessionMode": "Elige el modo de sesión",
+  "mode.switchRestarts": "Cambiar de modo reinicia este ejercicio.",
+  "mode.badgeAria": "Modo {label}",
+
+  "common.loading": "Cargando…",
+  "common.close": "Cerrar",
+  "common.settings": "Ajustes",
+  "common.openSettings": "Abrir ajustes",
+  "common.retry": "Reintentar",
+  "common.continue": "Continuar",
+  "common.done": "Listo",
+  "common.you": "Tú",
+  "common.language": "Idioma",
+  "common.english": "English",
+  "common.spanish": "Español",
+
+  "gate.packageLoadFailed": "No se pudo cargar el paquete de roleplay.",
+  "gate.startNewAttempt": "Empezar un nuevo intento",
+  "gate.checkingMic": "Comprobando tu micrófono…",
+  "gate.startCall": "Iniciar llamada",
+  "gate.thanksNamed": "Gracias, {name}",
+  "gate.thanks": "Gracias por practicar",
+  "gate.tabBlocked":
+    "Este ejercicio está abierto en otra pestaña. Continúa aquí para tomarlo, o vuelve a la otra pestaña.",
+  "gate.takeOver": "Continuar aquí",
+  "gate.chooseFormat": "¿Cómo quieres practicar?",
+  "gate.formatChat": "Chat",
+  "gate.formatVoice": "Llamada de voz",
+  "gate.briefingContinue": "Continuar",
+  "gate.devicesTitle": "Revisa tus dispositivos",
+  "gate.devicesContinue": "Todo bien — continuar",
+
+  "chat.placeholder": "Escribe tu respuesta…",
+  "chat.send": "Enviar",
+  "chat.waiting": "Esperando respuesta…",
+
+  "voice.mute": "Silenciar",
+  "voice.unmute": "Activar micrófono",
+  "voice.end": "Terminar",
+  "voice.youPrefix": "Tú:",
+  "voice.themPrefix": "Ellos:",
+  "voice.didntCatch": "No te escuchamos — inténtalo de nuevo",
+  "voice.ttsOpenFail": "No se pudo reproducir el audio — aún puedes hablar.",
+  "voice.ttsReplyFail": "No se pudo reproducir la respuesta — lee el subtítulo.",
+
+  "hint.show": "Mostrar pista",
+  "hint.hide": "Ocultar pista",
+  "hint.title": "Pista",
+
+  "exercise.details": "Detalles del ejercicio",
+  "exercise.change": "Cambiar ejercicio",
+  "exercise.goals": "Objetivos",
+  "exercise.constraints": "Restricciones",
+  "exercise.context": "Contexto",
+
+  "settings.title": "Ajustes de la llamada",
+  "settings.captions": "Subtítulos",
+  "settings.microphone": "Micrófono",
+  "settings.speaker": "Altavoz",
+  "settings.languageHint": "Los cambios aplican a la interfaz y a las próximas respuestas.",
+  "settings.languageLocked": "El idioma lo fijó el anfitrión para esta sesión.",
+
+  "results.scoringUnavailable": "Calificación no disponible",
+  "results.notGradedYet": "Aún sin calificar",
+  "results.insufficientProgress": "No hay suficiente progreso para calificar",
+  "results.insufficientProgressLead":
+    "Este intento terminó antes de que avanzaras de verdad en la conversación. Inténtalo de nuevo y completa al menos un punto de control antes de terminar.",
+  "results.scoringFailedAssessment":
+    "No pudimos calificar este intento. Reintenta la calificación para enviar una nota. Tu conversación no cambia.",
+  "results.scoringFailedPractice":
+    "La calificación no terminó. Aún puedes descargar la transcripción, reintentar o practicar de nuevo.",
+  "results.retryGrading": "Reintentar calificación",
+  "results.retake": "Practicar de nuevo",
+  "results.passed": "Aprobado",
+  "results.keepPracticing": "Sigue practicando",
+  "results.totalScore": "Nota completa",
+  "results.scoring": "Calificando tu intento…",
+  "results.scoringLead": "Bloqueando cada puntuación y luego escribiendo tu debrief.",
+  "results.waiting": "Esperando…",
+  "results.behaviors": "Comportamientos",
+  "results.hideDetails": "Ocultar detalles",
+  "results.whatExcellent": "Cómo se ve un excelente",
+  "results.timesUp": "Se acabó el tiempo",
+  "results.turnLimit": "Límite de turnos alcanzado",
+  "results.hintsUsed": "Pistas usadas en este intento",
+  "results.focus": "Enfócate en",
+  "results.strengths": "Fortalezas",
+  "results.tryNext": "Prueba esto",
+  "results.askCoach": "Pregunta sobre tus resultados",
+  "results.download": "Descargar",
+
+  "debrief.title": "Pregunta sobre tus resultados",
+  "debrief.note": "Este coach solo habla de este intento. Las notas quedan bloqueadas.",
+  "debrief.placeholder": "Haz una pregunta…",
+  "debrief.send": "Enviar",
+  "debrief.starter1": "¿Por qué esta área es prioritaria?",
+  "debrief.starter2": "¿Qué evidencia usaste para mi peor nota?",
+  "debrief.starter3": "¿Cómo debería formular el siguiente paso?",
+
+  "download.transcript": "Transcripción",
+  "download.json": "JSON",
+  "download.menu": "Descargar conversación",
+
+  "diagnose.retry": "Reintentar",
+  "diagnose.settings": "Ajustes",
+  "diagnose.continueAnyway": "Continuar de todos modos",
+
+  "embed.pickerEyebrow": "Solo en localhost",
+  "embed.pickerTitle": "Elige un ejercicio",
+  "embed.pickerLead":
+    "Elige un paquete de roleplay para cargar. En producción no aparece este menú.",
+  "embed.backTo": "Volver a {title}",
+};

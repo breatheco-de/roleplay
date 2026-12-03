@@ -1,0 +1,46 @@
+{
+  "id": "meddic",
+  "slug": "meddic",
+  "name": "MEDDIC",
+  "version": "1.0.0",
+  "skillDomain": "sales",
+  "rubricPreset": {
+    "scaleMin": 0,
+    "scaleMax": 2,
+    "criteria": [
+      {
+        "id": "metrics",
+        "name": "Metrics",
+        "description": "Quantified impact",
+        "weight": 1,
+        "levels": [
+          { "score": 0, "description": "Not attempted" },
+          { "score": 1, "description": "Asked, vague" },
+          { "score": 2, "description": "Specific quantified metric" }
+        ]
+      },
+      {
+        "id": "economic_buyer",
+        "name": "Economic buyer",
+        "description": "Who signs",
+        "weight": 1,
+        "levels": [
+          { "score": 0, "description": "Not attempted" },
+          { "score": 2, "description": "Named with path" }
+        ]
+      }
+    ],
+    "passRule": { "minOverall": 1 }
+  },
+  "checkpointPresets": [
+    {
+      "id": "qualify",
+      "label": "Qualify",
+      "description": "Core MEDDIC elements covered",
+      "criterionIds": ["metrics", "economic_buyer"],
+      "hint": "Ask for a quantified impact, then who can unlock budget — without offering a demo."
+    }
+  ],
+  "promptHints": "Hold metrics and economic buyer details until the rep earns them.",
+  "hiddenFactPatterns": ["Economic buyer is the CFO", "Metric: 12% overtime cost"]
+}

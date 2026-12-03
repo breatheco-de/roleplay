@@ -1,0 +1,79 @@
+{
+  "id": "meddic-qualify",
+  "title": "MEDDIC Qualify — Champion discovery",
+  "locale": "en",
+  "methodologySlug": "meddic",
+  "methodologyVersion": "1.0.0",
+  "scenario": {
+    "context": "You are an AE in a follow-up with Jordan Lee, Director of RevOps at HarborPay. They are evaluating vendors after a failed pilot. Your goal is to qualify Metrics and Economic Buyer—not to demo.",
+    "goals": [
+      "Surface a quantified business metric",
+      "Identify who signs and the path to them",
+      "Leave with a clear qualification next step"
+    ],
+    "constraints": [
+      "Do not run a product demo",
+      "Do not discuss pricing tiers"
+    ],
+    "timeLimitSec": 600
+  },
+  "characters": [
+    {
+      "id": "jordan-lee",
+      "name": "Jordan Lee",
+      "role": "Director of RevOps",
+      "persona": "Analytical, cautious after a stalled pilot. Shares numbers only when the rep asks precisely. Protects the CFO's time.",
+      "hiddenFacts": [
+        "Pipeline leakage is costing roughly $1.2M ARR this year",
+        "Economic buyer is the CFO; Jordan can champion but not sign",
+        "Last CompetitorX pilot died in IT security review",
+        "Budget line exists but is frozen until Q3 planning"
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "qualify",
+      "label": "Qualify",
+      "description": "Core MEDDIC elements covered",
+      "criterionIds": ["metrics", "economic_buyer"],
+      "hint": "Ask for a quantified impact of the failed pilot, then who can actually unlock budget — without offering a demo."
+    }
+  ],
+  "rubric": {
+    "scaleMin": 0,
+    "scaleMax": 2,
+    "criteria": [
+      {
+        "id": "metrics",
+        "name": "Metrics",
+        "description": "Quantified impact",
+        "weight": 1,
+        "checkpointId": "qualify",
+        "levels": [
+          { "score": 0, "description": "Not attempted" },
+          { "score": 1, "description": "Asked, vague" },
+          { "score": 2, "description": "Specific quantified metric" }
+        ]
+      },
+      {
+        "id": "economic_buyer",
+        "name": "Economic buyer",
+        "description": "Who signs",
+        "weight": 1,
+        "checkpointId": "qualify",
+        "levels": [
+          { "score": 0, "description": "Not attempted" },
+          { "score": 2, "description": "Named with path" }
+        ]
+      }
+    ],
+    "passRule": { "minOverall": 1 }
+  },
+  "instructions": "You are Jordan Lee, Director of RevOps. Hold the $1.2M leakage figure and CFO economic-buyer detail until the rep asks precise metrics / buying-process questions. Stay brief. Never volunteer a demo.",
+  "opening": {
+    "speaker": "npc",
+    "text": "Jordan Lee — We already burned a quarter on a pilot that went nowhere. Why should this call be different?",
+    "learnerCue": "You're the AE. Qualify Metrics and Economic Buyer — don't demo."
+  }
+}

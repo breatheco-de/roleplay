@@ -1,0 +1,123 @@
+export const en = {
+  "mode.practice": "Practice",
+  "mode.assessment": "Assessment",
+  "mode.practiceSummary":
+    "This is practice. Hints may be available, you can try again, and your counterpart will give you room to recover.",
+  "mode.assessmentSummary":
+    "This is a graded attempt. Hints are off, you cannot retake from results, and your counterpart will not coach you.",
+  "mode.sessionMode": "Session mode",
+  "mode.chooseSessionMode": "Choose session mode",
+  "mode.switchRestarts": "Switching mode restarts this exercise.",
+  "mode.badgeAria": "{label} mode",
+
+  "common.loading": "Loading…",
+  "common.close": "Close",
+  "common.settings": "Settings",
+  "common.openSettings": "Open settings",
+  "common.retry": "Retry",
+  "common.continue": "Continue",
+  "common.done": "Done",
+  "common.you": "You",
+  "common.language": "Language",
+  "common.english": "English",
+  "common.spanish": "Español",
+
+  "gate.packageLoadFailed": "The roleplay package could not be loaded.",
+  "gate.startNewAttempt": "Start new attempt",
+  "gate.checkingMic": "Checking your microphone…",
+  "gate.startCall": "Start call",
+  "gate.thanksNamed": "Thanks, {name}",
+  "gate.thanks": "Thanks for practicing",
+  "gate.tabBlocked":
+    "This exercise is open in another tab. Continue here to take over, or go back to the other tab.",
+  "gate.takeOver": "Continue here",
+  "gate.chooseFormat": "How do you want to practice?",
+  "gate.formatChat": "Chat",
+  "gate.formatVoice": "Voice call",
+  "gate.briefingContinue": "Continue",
+  "gate.devicesTitle": "Check your devices",
+  "gate.devicesContinue": "Looks good — continue",
+
+  "chat.placeholder": "Type your reply…",
+  "chat.send": "Send",
+  "chat.waiting": "Waiting for reply…",
+
+  "voice.mute": "Mute",
+  "voice.unmute": "Unmute",
+  "voice.end": "End",
+  "voice.youPrefix": "You:",
+  "voice.themPrefix": "Them:",
+  "voice.didntCatch": "Didn’t catch that — try again",
+  "voice.ttsOpenFail": "Couldn’t play audio — you can still speak.",
+  "voice.ttsReplyFail": "Couldn’t play the reply — read the caption.",
+
+  "hint.show": "Show hint",
+  "hint.hide": "Hide hint",
+  "hint.title": "Hint",
+
+  "exercise.details": "Exercise details",
+  "exercise.change": "Change exercise",
+  "exercise.goals": "Goals",
+  "exercise.constraints": "Constraints",
+  "exercise.context": "Context",
+
+  "settings.title": "Call settings",
+  "settings.captions": "Captions",
+  "settings.microphone": "Microphone",
+  "settings.speaker": "Speaker",
+  "settings.languageHint": "Changes apply to the UI and upcoming replies.",
+  "settings.languageLocked": "Language is set by the host for this session.",
+
+  "results.scoringUnavailable": "Scoring unavailable",
+  "results.notGradedYet": "Not graded yet",
+  "results.insufficientProgress": "Not enough progress to grade",
+  "results.insufficientProgressLead":
+    "This attempt ended before you made real progress in the conversation. Try again and work through at least one checkpoint before ending.",
+  "results.scoringFailedAssessment":
+    "We could not grade this attempt. Retry grading to submit a score. Your conversation is unchanged.",
+  "results.scoringFailedPractice":
+    "Scoring did not finish. You can still download the transcript, retry grading, or practice again.",
+  "results.retryGrading": "Retry grading",
+  "results.retake": "Practice again",
+  "results.passed": "Passed",
+  "results.keepPracticing": "Keep practicing",
+  "results.totalScore": "Total score",
+  "results.scoring": "Scoring your attempt…",
+  "results.scoringLead": "Locking each behavior score, then writing your debrief.",
+  "results.waiting": "Waiting…",
+  "results.behaviors": "Behaviors",
+  "results.hideDetails": "Hide details",
+  "results.whatExcellent": "What excellent looks like",
+  "results.timesUp": "Time's up",
+  "results.turnLimit": "Turn limit reached",
+  "results.hintsUsed": "Hints used during this attempt",
+  "results.focus": "Focus next",
+  "results.strengths": "Strengths",
+  "results.tryNext": "Try next",
+  "results.askCoach": "Ask about your results",
+  "results.download": "Download",
+
+  "debrief.title": "Ask about your results",
+  "debrief.note": "This coach only discusses this attempt. Scores stay locked.",
+  "debrief.placeholder": "Ask a question…",
+  "debrief.send": "Send",
+  "debrief.starter1": "Why did I get this priority area?",
+  "debrief.starter2": "What evidence did you use for my weakest score?",
+  "debrief.starter3": "How should I phrase the try-next move?",
+
+  "download.transcript": "Transcript",
+  "download.json": "JSON",
+  "download.menu": "Download conversation",
+
+  "diagnose.retry": "Retry",
+  "diagnose.settings": "Settings",
+  "diagnose.continueAnyway": "Continue anyway",
+
+  "embed.pickerEyebrow": "Localhost only",
+  "embed.pickerTitle": "Choose exercise",
+  "embed.pickerLead": "Pick a roleplay package to load. Production embeds skip this menu.",
+  "embed.backTo": "Back to {title}",
+} as const;
+
+export type MessageKey = keyof typeof en;
+export type Messages = Record<MessageKey, string>;

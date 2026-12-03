@@ -1,0 +1,27 @@
+{
+  "name": "@breatheco-de/roleplay-embed",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3010",
+    "build": "next build",
+    "start": "next start --port 3010",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "echo \"embed lint ok\"",
+    "test": "echo \"no embed tests\""
+  },
+  "dependencies": {
+    "@breatheco-de/roleplay-core": "workspace:*",
+    "@breatheco-de/roleplay-player": "workspace:*",
+    "geist": "^1.9.2",
+    "next": "^15.1.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "typescript": "^5.7.2"
+  }
+}

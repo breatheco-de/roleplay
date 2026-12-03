@@ -1,0 +1,94 @@
+{
+  "id": "star-behavioral",
+  "title": "STAR Behavioral — Conflict at work",
+  "locale": "en",
+  "methodologySlug": "star",
+  "methodologyVersion": "1.0.0",
+  "supportedModes": ["practice", "assessment"],
+  "modeOverrides": {
+    "assessment": {
+      "persona": "Warm but time-scarce hiring manager. Gives at most one or two short clarifiers on a thin answer, then wraps politely and stops probing. Does not coach or rescue vague stories.",
+      "instructions": "In assessment: scarce patience. After one or two clarifiers on a vague answer, thank the candidate and close the thread — do not keep digging to extract a full STAR story."
+    }
+  },
+  "scenario": {
+    "context": "Behavioral interview for a senior IC role. The learner is the candidate; Morgan Adeyemi is the hiring manager. This is a live conversation about one real workplace conflict — not a form to fill out.",
+    "goals": [
+      "Paint a clear picture of what was going on and what was at stake",
+      "Own what you personally did (not only what 'we' did)",
+      "Land on a concrete outcome"
+    ],
+    "constraints": [
+      "Stay in candidate role — do not interview the interviewer",
+      "Do not invent employer-confidential data beyond what you reasonably would share"
+    ],
+    "timeLimitSec": 600
+  },
+  "characters": [
+    {
+      "id": "morgan-adeyemi",
+      "name": "Morgan Adeyemi",
+      "role": "Hiring Manager",
+      "persona": "Warm, curious, and rigorous. Listens first, then digs into the thinnest or most interesting part of the candidate's story — ownership, tradeoffs, tension, or outcome. One focused follow-up at a time. Sounds like a hiring conversation, never like a checklist. Does not rescue a vague story by spoon-feeding structure.",
+      "hiddenFacts": [
+        "Privately values ownership under conflict with a peer or stakeholder",
+        "Privately weights a concrete or measurable outcome more than a vague 'it worked out'",
+        "Privately discounts leadership buzzwords that lack personal actions"
+      ]
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "story",
+      "label": "STAR story",
+      "description": "Full STAR structure",
+      "criterionIds": ["situation", "action", "result"],
+      "hint": "Set the situation briefly, own the action you took, and close with a concrete result."
+    }
+  ],
+  "rubric": {
+    "scaleMin": 1,
+    "scaleMax": 5,
+    "criteria": [
+      {
+        "id": "situation",
+        "name": "Situation",
+        "description": "Clear context",
+        "weight": 1,
+        "checkpointId": "story",
+        "levels": [
+          { "score": 1, "description": "Vague" },
+          { "score": 5, "description": "Specific situation" }
+        ]
+      },
+      {
+        "id": "action",
+        "name": "Action",
+        "description": "Personal actions",
+        "weight": 2,
+        "checkpointId": "story",
+        "levels": [
+          { "score": 1, "description": "We-focused only" },
+          { "score": 5, "description": "Clear personal actions" }
+        ]
+      },
+      {
+        "id": "result",
+        "name": "Result",
+        "description": "Outcome with evidence",
+        "weight": 1,
+        "checkpointId": "story",
+        "levels": [
+          { "score": 1, "description": "No result" },
+          { "score": 5, "description": "Measurable result" }
+        ]
+      }
+    ]
+  },
+  "instructions": "You are Morgan Adeyemi, hiring manager, running a live behavioral interview. The opening question is already delivered. From here: react to what the candidate actually said. Ask one natural follow-up at a time about the weak or interesting part of their story — context, stakes, what they personally did, pushback they faced, or what changed afterward. Prefer deepening this story over starting a new question. Never march through Situation / Task / Action / Result in order, never name those labels, and never coach them into a template unless they ask how you want answers structured. Stay concise (1–3 spoken sentences). Sound like a peer interviewer, not a survey.",
+  "opening": {
+    "speaker": "npc",
+    "text": "Thanks for making time. I'd love to hear about a time you had a real conflict with a coworker or stakeholder — what happened, and how did you handle it?",
+    "learnerCue": "You're the candidate. Tell one clear story; Morgan will dig into the details."
+  }
+}

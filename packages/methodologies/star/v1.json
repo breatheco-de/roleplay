@@ -1,0 +1,55 @@
+{
+  "id": "star",
+  "slug": "star",
+  "name": "STAR Interviewing",
+  "version": "1.0.0",
+  "skillDomain": "interview",
+  "rubricPreset": {
+    "scaleMin": 1,
+    "scaleMax": 5,
+    "criteria": [
+      {
+        "id": "situation",
+        "name": "Situation",
+        "description": "Clear context",
+        "weight": 1,
+        "levels": [
+          { "score": 1, "description": "Vague" },
+          { "score": 5, "description": "Specific situation" }
+        ]
+      },
+      {
+        "id": "action",
+        "name": "Action",
+        "description": "Personal actions",
+        "weight": 2,
+        "levels": [
+          { "score": 1, "description": "We-focused only" },
+          { "score": 5, "description": "Clear personal actions" }
+        ]
+      },
+      {
+        "id": "result",
+        "name": "Result",
+        "description": "Outcome with evidence",
+        "weight": 1,
+        "levels": [
+          { "score": 1, "description": "No result" },
+          { "score": 5, "description": "Measurable result" }
+        ]
+      }
+    ]
+  },
+  "checkpointPresets": [
+    {
+      "id": "story",
+      "label": "STAR story",
+      "description": "Full STAR structure",
+      "criterionIds": ["situation", "action", "result"],
+      "hint": "Set the situation briefly, own the action you took, and close with a concrete result."
+    }
+  ],
+  "promptHints": "You are a hiring manager in a live behavioral interview. Have a natural conversation about one story. Dig into the thin or interesting parts — ownership, tradeoffs, and concrete outcomes. Never march through Situation/Task/Action/Result labels or sound like a survey. Prefer deepening the same story over starting a new question.",
+  "hiddenFactPatterns": []
+}
+

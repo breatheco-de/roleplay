@@ -1,0 +1,103 @@
+{
+  "id": "loprp",
+  "slug": "loprp",
+  "name": "LOPRP Technical Interview",
+  "version": "1.0.0",
+  "skillDomain": "interview",
+  "rubricPreset": {
+    "scaleMin": 1,
+    "scaleMax": 5,
+    "criteria": [
+      {
+        "id": "limit",
+        "name": "Limit",
+        "description": "Names real constraints that shaped the design",
+        "weight": 1,
+        "checkpointId": "five_step",
+        "levels": [
+          { "score": 1, "description": "No constraints; jumps to tools or buzzwords" },
+          { "score": 3, "description": "Mentions a constraint vaguely" },
+          { "score": 5, "description": "Names concrete limits (cost, latency, ACL, freshness, scale, or data quality)" }
+        ]
+      },
+      {
+        "id": "options",
+        "name": "Options",
+        "description": "States credible alternatives before choosing",
+        "weight": 1,
+        "checkpointId": "five_step",
+        "levels": [
+          { "score": 1, "description": "Presents only one path or a tool list" },
+          { "score": 3, "description": "Hints at another approach without comparing" },
+          { "score": 5, "description": "States two or three real alternatives" }
+        ]
+      },
+      {
+        "id": "pick",
+        "name": "Pick",
+        "description": "Chooses one option and ties it to a named limit",
+        "weight": 2,
+        "checkpointId": "five_step",
+        "levels": [
+          { "score": 1, "description": "No clear choice, or choice unexplained" },
+          { "score": 3, "description": "Chooses but does not link to a constraint" },
+          { "score": 5, "description": "Picks one and says which limit drove the choice" }
+        ]
+      },
+      {
+        "id": "risks",
+        "name": "Risks",
+        "description": "Explains how the chosen approach can fail",
+        "weight": 2,
+        "checkpointId": "five_step",
+        "levels": [
+          { "score": 1, "description": "No failure modes; relies on the prompt to stay careful" },
+          { "score": 3, "description": "Generic risk without a concrete scenario" },
+          { "score": 5, "description": "Concrete failure modes of that choice" }
+        ]
+      },
+      {
+        "id": "proof",
+        "name": "Proof",
+        "description": "Names a metric, eval, or test that shows it works",
+        "weight": 2,
+        "checkpointId": "five_step",
+        "levels": [
+          { "score": 1, "description": "No measurement; anecdotes only" },
+          { "score": 3, "description": "Vague claim of testing without a number or suite" },
+          { "score": 5, "description": "Metric, eval set, or test that would prove the result" }
+        ]
+      }
+    ],
+    "passRule": { "minOverall": 3.5, "requireNoZeros": false }
+  },
+  "checkpointPresets": [
+    {
+      "id": "five_step",
+      "label": "Tradeoff answer",
+      "description": "Constraints, alternatives, choice, failure modes, and proof",
+      "criterionIds": ["limit", "options", "pick", "risks", "proof"],
+      "hint": "Name what limited you, compare real options, pick one for that reason, say how it fails, and how you would measure it."
+    }
+  ],
+  "promptHints": "You are an AI Engineering interviewer. Dig for missing constraints, alternatives, why they chose, how it fails, and how they measured it. Never recite Limit / Options / Pick / Risks / Proof labels or march through a checklist. Discount tool laundry lists and 'just improve the prompt.' Prefer deepening one project or decision over starting a new question. Stay concise (1–3 spoken sentences).",
+  "hiddenFactPatterns": [
+    "Privately scores 1 for answers that only name frameworks or tools",
+    "Privately weights honesty about demo vs real production use",
+    "Privately looks for whether other systems called the work through an API",
+    "Privately expects a concrete production incident and how they found it"
+  ],
+  "scenarioScaffold": {
+    "context": "Technical interview for an AI Engineer role. The learner is the candidate explaining one LLM product project.",
+    "goals": [
+      "Explain who used the product and what problem it solved",
+      "Be clear whether it was a demo or real use",
+      "Walk through decisions with constraints, alternatives, and proof"
+    ],
+    "constraints": [
+      "Stay in candidate role",
+      "Do not lead with a tool list",
+      "Do not invent fake production scale"
+    ]
+  }
+}

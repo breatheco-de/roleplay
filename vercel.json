@@ -1,0 +1,6 @@
+{
+  "buildCommand": "pnpm turbo run build --filter=@breatheco-de/roleplay-embed",
+  "installCommand": "pnpm install",
+  "framework": "nextjs",
+  "outputDirectory": "apps/embed/.next"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "SPIN Discovery Roleplay",
+  "description": "Sample LearnPack package demonstrating the roleplay assessment fence.",
+  "slug": "spin-discovery-roleplay",
+  "difficulty": "intermediate",
+  "language": "en",
+  "exercises": [
+    {
+      "id": "01-spin-discovery",
+      "title": "SPIN discovery call",
+      "path": "exercises/01-spin-discovery"
+    }
+  ]
+}

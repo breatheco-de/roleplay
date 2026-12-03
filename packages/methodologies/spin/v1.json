@@ -1,0 +1,99 @@
+{
+  "id": "spin",
+  "slug": "spin",
+  "name": "SPIN Selling",
+  "version": "1.0.0",
+  "skillDomain": "sales",
+  "industry": "b2b",
+  "rubricPreset": {
+    "scaleMin": 1,
+    "scaleMax": 5,
+    "criteria": [
+      {
+        "id": "situation_restraint",
+        "name": "Situation restraint",
+        "description": "Limits situation questions; does not interrogate basics",
+        "weight": 1,
+        "checkpointId": "discovery",
+        "levels": [
+          { "score": 1, "description": "Floods with situation questions" },
+          { "score": 3, "description": "Some restraint" },
+          { "score": 5, "description": "Tight situation scan then moves on" }
+        ]
+      },
+      {
+        "id": "problem",
+        "name": "Problem questions",
+        "description": "Surfaces explicit difficulties",
+        "weight": 1,
+        "checkpointId": "discovery",
+        "levels": [
+          { "score": 1, "description": "Accepts surface complaint" },
+          { "score": 3, "description": "Names a problem" },
+          { "score": 5, "description": "Clarifies specific operational pain" }
+        ]
+      },
+      {
+        "id": "implication",
+        "name": "Implication questions",
+        "description": "Explores cost of inaction",
+        "weight": 2,
+        "checkpointId": "discovery",
+        "levels": [
+          { "score": 1, "description": "Jumps to pitch" },
+          { "score": 3, "description": "Asks once about impact" },
+          { "score": 5, "description": "Buyer states business impact in their words" }
+        ]
+      },
+      {
+        "id": "need_payoff",
+        "name": "Need-payoff",
+        "description": "Buyer articulates value of solving",
+        "weight": 1,
+        "checkpointId": "next_step",
+        "levels": [
+          { "score": 1, "description": "Rep pitches benefits" },
+          { "score": 5, "description": "Buyer describes payoff" }
+        ]
+      },
+      {
+        "id": "no_premature_pitch",
+        "name": "No premature pitch",
+        "description": "Does not sell before need-payoff",
+        "weight": 2,
+        "levels": [
+          { "score": 1, "description": "Pitches early" },
+          { "score": 5, "description": "Holds solution until earned" }
+        ]
+      }
+    ],
+    "passRule": { "minOverall": 3.5, "requireNoZeros": false }
+  },
+  "checkpointPresets": [
+    {
+      "id": "discovery",
+      "label": "Discovery",
+      "description": "Problem and implication explored",
+      "criterionIds": ["situation_restraint", "problem", "implication"],
+      "hint": "Ask about a specific operational miss — then dig into what that costs the team."
+    },
+    {
+      "id": "next_step",
+      "label": "Next step",
+      "description": "Need-payoff and clear next step",
+      "criterionIds": ["need_payoff"],
+      "hint": "Have the buyer say what solving the problem unlocks, then secure a next step — not a demo."
+    }
+  ],
+  "promptHints": "You are the buyer. Hold budget and timeline until asked well. Reward implication questions. Resist premature product pitches.",
+  "hiddenFactPatterns": [
+    "Annual budget exists but not yet allocated",
+    "Missed SLA last quarter cost overtime",
+    "Champion is interested but economic buyer is CFO"
+  ],
+  "scenarioScaffold": {
+    "context": "Outbound discovery call with an operations leader evaluating process tools.",
+    "goals": ["Uncover pain", "Quantify implication", "Secure a next step"],
+    "constraints": ["Do not demo", "Do not discuss pricing first"]
+  }
+}
