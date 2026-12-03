@@ -154,6 +154,68 @@ export async function runVoiceSession(options: VoiceSessionOptions): Promise<voi
   }
 }
 
+/**
+ * Prefer a short first chunk so TTS can start before the full reply is ready.
+ * Long Spanish openings were waiting on a single full-utterance synthesis.
+ */
+export function splitTtsChunks(text: string): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+
+  const sentences = trimmed
+    .split(/(?<=[.!?…])\s+/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (sentences.length <= 1) {
+    return splitLongChunk(trimmed, 160);
+  }
+
+  const packed: string[] = [sentences[0]!];
+  let buf = "";
+  for (const sentence of sentences.slice(1)) {
+    if (!buf) {
+      buf = sentence;
+    } else if (`${buf} ${sentence}`.length <= 220) {
+      buf = `${buf} ${sentence}`;
+    } else {
+      packed.push(buf);
+      buf = sentence;
+    }
+  }
+  if (buf) packed.push(buf);
+  return packed.flatMap((chunk) => splitLongChunk(chunk, 280));
+}
+
+function splitLongChunk(text: string, maxChars: number): string[] {
+  if (text.length <= maxChars) return [text];
+  const parts = text
+    .split(/(?<=[,;:])\s+/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) {
+    const out: string[] = [];
+    for (let i = 0; i < text.length; i += maxChars) {
+      out.push(text.slice(i, i + maxChars).trim());
+    }
+    return out.filter(Boolean);
+  }
+  const out: string[] = [];
+  let buf = "";
+  for (const part of parts) {
+    if (!buf) {
+      buf = part;
+    } else if (`${buf} ${part}`.length <= maxChars) {
+      buf = `${buf} ${part}`;
+    } else {
+      out.push(buf);
+      buf = part;
+    }
+  }
+  if (buf) out.push(buf);
+  return out;
+}
+
 async function playTts(
   tts: TextToSpeechPort,
   voice: BrowserVoiceAdapter,
@@ -164,14 +226,47 @@ async function playTts(
     onBargeIn: (() => void) | null;
   },
 ): Promise<void> {
-  const bytes = await tts.synthesize(text);
-  if (opts.signal.aborted) return;
+  const chunks = splitTtsChunks(text);
+  if (chunks.length === 0) return;
 
+  let nextBytes = tts.synthesize(chunks[0]!);
+
+  for (let i = 0; i < chunks.length; i++) {
+    if (opts.signal.aborted) return;
+
+    if (i + 1 < chunks.length) {
+      // Prefetch the following chunk while this one plays.
+      const prefetch = tts.synthesize(chunks[i + 1]!);
+      const bytes = await nextBytes;
+      if (opts.signal.aborted) return;
+      const barged = await playAudioBytes(voice, bytes, opts);
+      if (barged) return;
+      nextBytes = prefetch;
+      continue;
+    }
+
+    const bytes = await nextBytes;
+    if (opts.signal.aborted) return;
+    await playAudioBytes(voice, bytes, opts);
+  }
+}
+
+/** @returns true when playback stopped due to barge-in */
+async function playAudioBytes(
+  voice: BrowserVoiceAdapter,
+  bytes: ArrayBuffer | Blob,
+  opts: {
+    signal: AbortSignal;
+    isMuted: () => boolean;
+    onBargeIn: (() => void) | null;
+  },
+): Promise<boolean> {
   const el = voice.getPlaybackElement();
-  const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+  const buffer = bytes instanceof Blob ? await bytes.arrayBuffer() : bytes;
+  const url = URL.createObjectURL(new Blob([buffer], { type: "audio/mpeg" }));
   el.src = url;
 
-  await new Promise<void>((resolve, reject) => {
+  return new Promise<boolean>((resolve, reject) => {
     let settled = false;
     let bargeStarted: number | null = null;
     let raf = 0;
@@ -189,12 +284,12 @@ async function playTts(
 
     const onAbort = () => {
       el.pause();
-      finish(() => resolve());
+      finish(() => resolve(false));
     };
 
     opts.signal.addEventListener("abort", onAbort, { once: true });
 
-    el.onended = () => finish(() => resolve());
+    el.onended = () => finish(() => resolve(false));
     el.onerror = () => finish(() => reject(new Error("TTS playback failed")));
 
     const watchBarge = () => {
@@ -208,7 +303,7 @@ async function playTts(
           else if (performance.now() - bargeStarted >= BARGE_HOLD_MS) {
             el.pause();
             opts.onBargeIn();
-            finish(() => resolve());
+            finish(() => resolve(true));
             return;
           }
         } else {

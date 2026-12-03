@@ -45,14 +45,19 @@ export async function POST(req: Request) {
       body.vendors?.elevenlabs?.voiceId ||
       (provider === "elevenlabs" ? elevenLabsVoiceId() : undefined);
 
-    const { bytes, contentType } =
+    const upstream =
       provider === "deepgram"
         ? await synthesizeDeepgram(text, apiKey, language)
         : await synthesizeElevenLabs(text, voiceId, apiKey, language);
 
-    return new Response(bytes, {
+    if (!upstream.body) {
+      return Response.json({ error: "Empty TTS stream", code: "VOICE_SESSION_FAILED" }, { status: 502 });
+    }
+
+    // Proxy the provider stream so the client can start receiving audio sooner.
+    return new Response(upstream.body, {
       headers: {
-        "Content-Type": contentType,
+        "Content-Type": upstream.contentType,
         "Cache-Control": "no-store",
       },
     });

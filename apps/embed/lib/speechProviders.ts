@@ -113,11 +113,17 @@ export async function transcribeElevenLabs(audio: Blob, apiKeyOverride?: string)
  */
 export const ELEVENLABS_SPANISH_DEFAULT_VOICE = ELEVENLABS_DEFAULT_VOICE;
 
+/** Upstream TTS response (stream body when available). Caller should not buffer unless needed. */
+export type TtsUpstream = {
+  body: ReadableStream<Uint8Array> | null;
+  contentType: string;
+};
+
 export async function synthesizeDeepgram(
   text: string,
   apiKeyOverride?: string,
   language: "en" | "es" = "en",
-): Promise<{ bytes: ArrayBuffer; contentType: string }> {
+): Promise<TtsUpstream> {
   const key = deepgramKey(apiKeyOverride);
   if (!key) throw Object.assign(new Error("DEEPGRAM_API_KEY missing"), { code: "VOICE_SESSION_FAILED" });
 
@@ -138,7 +144,7 @@ export async function synthesizeDeepgram(
     });
   }
   return {
-    bytes: await res.arrayBuffer(),
+    body: res.body,
     contentType: res.headers.get("content-type") || "audio/mpeg",
   };
 }
@@ -148,7 +154,7 @@ export async function synthesizeElevenLabs(
   voiceId?: string,
   apiKeyOverride?: string,
   language: "en" | "es" = "en",
-): Promise<{ bytes: ArrayBuffer; contentType: string }> {
+): Promise<TtsUpstream> {
   const key = elevenLabsKey(apiKeyOverride);
   if (!key) throw Object.assign(new Error("ELEVENLABS_API_KEY missing"), { code: "VOICE_SESSION_FAILED" });
 
@@ -156,19 +162,23 @@ export async function synthesizeElevenLabs(
     voiceId?.trim() ||
     (language === "es" ? ELEVENLABS_SPANISH_DEFAULT_VOICE : undefined) ||
     elevenLabsVoiceId();
-  const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${id}`, {
-    method: "POST",
-    headers: {
-      "xi-api-key": key,
-      "Content-Type": "application/json",
-      Accept: "audio/mpeg",
+  // Stream endpoint lowers time-to-first-byte vs waiting for a full render.
+  const res = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${id}/stream?optimize_streaming_latency=2`,
+    {
+      method: "POST",
+      headers: {
+        "xi-api-key": key,
+        "Content-Type": "application/json",
+        Accept: "audio/mpeg",
+      },
+      body: JSON.stringify({
+        text,
+        model_id: "eleven_turbo_v2_5",
+        ...(language === "es" ? { language_code: "es" } : {}),
+      }),
     },
-    body: JSON.stringify({
-      text,
-      model_id: "eleven_turbo_v2_5",
-      ...(language === "es" ? { language_code: "es" } : {}),
-    }),
-  });
+  );
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw Object.assign(new Error(`ElevenLabs TTS failed (${res.status}) ${detail}`), {
@@ -176,7 +186,7 @@ export async function synthesizeElevenLabs(
     });
   }
   return {
-    bytes: await res.arrayBuffer(),
+    body: res.body,
     contentType: res.headers.get("content-type") || "audio/mpeg",
   };
 }

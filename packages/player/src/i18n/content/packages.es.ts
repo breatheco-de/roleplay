@@ -43,9 +43,9 @@ export const packagesEs: Record<string, PackageDisplayEs> = {
   "star-behavioral": {
     title: "STAR — Entrevista conductual",
     openingText:
-      "Hola {{learnerFirstName}} — soy Morgan Adeyemi, hiring manager. Gracias por hacerte el tiempo. Me gustaría oír sobre una vez que tuviste un conflicto real con un compañero o stakeholder: ¿qué pasó y cómo lo manejaste?",
+      "Hola {{learnerFirstName}} — soy Morgan Adeyemi, hiring manager. Gracias por hacerte el tiempo.",
     learnerCue:
-      "Eres el candidato. Cuenta una historia clara; Morgan profundizará en los detalles.",
+      "Eres el candidato. Saluda a Morgan; cuando pregunte, cuenta una historia clara — profundizará en los detalles.",
   },
   "ai-eng-project-story": {
     title: "LOPRP — Historia de proyecto de AI Engineering",
@@ -64,9 +64,9 @@ export const packagesEs: Record<string, PackageDisplayEs> = {
       "No inventes escala de producción ni usuarios que nunca tuviste",
     ],
     openingText:
-      "Hola {{learnerFirstName}} — soy Priya Okonkwo, hiring manager de AI Engineering. Gracias por acompañarme. Me gustaría dedicar unos minutos a un proyecto de producto con Inteligencia Artificial o LLM que construiste: quién lo usó, qué problema resolvió, y qué quitarías si lo reconstruyeras en dos semanas.",
+      "Hola {{learnerFirstName}} — soy Priya Okonkwo, hiring manager de AI Engineering. Gracias por acompañarme.",
     learnerCue:
-      "Eres el candidato. Cuenta una historia de proyecto clara; Priya profundizará en tradeoffs y evidencia.",
+      "Eres el candidato. Saluda a Priya; cuando pregunte, cuenta una historia de proyecto clara — profundizará en tradeoffs y evidencia.",
     hints: {
       five_step:
         "Nombra qué te limitó, compara opciones reales, elige una por esa razón, di cómo falla y cómo lo medirías.",
