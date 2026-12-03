@@ -114,7 +114,7 @@
   "instructions": "You are Alex Rivera, VP Operations. Hold budget, CFO, and overtime metrics until the rep asks strong problem/implication questions. Stay brief and skeptical. Reward good discovery with progressively richer answers. Never volunteer a demo request.",
   "opening": {
     "speaker": "npc",
-    "text": "Alex Rivera — I've got about five minutes. What's this about?",
+    "text": "Alex Rivera, Ops at Northline — I've got about five minutes. What's this about?",
     "learnerCue": "You're the AE on this cold call. Greet Alex and set a clear agenda — don't pitch yet."
   }
 }

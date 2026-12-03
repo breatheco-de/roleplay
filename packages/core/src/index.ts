@@ -10,12 +10,15 @@ export {
 
 export {
   SUPPORTED_LOCALES,
+  matchSupportedLocale,
   normalizeLocale,
+  detectBrowserLocale,
   localeDisplayName,
   localeSpeechLabel,
   localeStorageKey,
   resolveSessionLocale,
   type SupportedLocale,
+  type DetectBrowserLocaleInput,
   type ResolveSessionLocaleInput,
 } from "./locale/locale.js";
 
@@ -35,6 +38,20 @@ export {
   type SessionMode,
   type ModeOverrides,
 } from "./package/schema.js";
+
+export {
+  PACKAGE_TEMPLATE_TOKENS,
+  PACKAGE_TEMPLATE_TOKEN_RE,
+  interpolatePackage,
+  interpolateTemplateString,
+  cleanupEmptyVocative,
+  isRealLearnerName,
+  findUnknownTemplateTokens,
+  findUnknownTemplateTokensInPackage,
+  type PackageTemplateToken,
+  type InterpolatePackageVars,
+  type FindUnknownTemplateTokensResult,
+} from "./package/interpolatePackage.js";
 
 export {
   RoleplayFenceAttrsSchema,

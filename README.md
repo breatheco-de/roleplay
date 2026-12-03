@@ -73,7 +73,7 @@ Fence contract and IDE notes: [docs/learnpack-assessment-component.md](docs/lear
 
 ### Identity / token
 
-- **Top-level** `roleplay.4geeks.com`: if there is no BreatheCode session, the embed shows a login gate and redirects to hosted login (`/v1/auth/view/login?url=<callback>`). After callback, only **`login`** tokens are written to the shared `4g_tok` cookie (`Domain=.4geeks.com`). Profile (`GET /v1/auth/user/me`) must succeed before the player mounts (Retry if it fails).
+- **Top-level** `roleplay.4geeks.com`: if there is no BreatheCode session, the embed redirects to hosted login (`/v1/auth/view/login?url=<callback>`), using the current path + querystring as `url` so deep links (e.g. `?package=spin&mode=practice`) return after sign-in. After callback, only **`login`** tokens are written to the shared `4g_tok` cookie (`Domain=.4geeks.com`). Profile (`GET /v1/auth/user/me`) must succeed before the player mounts (Retry if it fails).
 - **Host / iframe**: pass `token` and ideally `userId` (props or `?token=` / `?userId=`). Attempt-scoped tokens work for that visit but do **not** overwrite `4g_tok`.
 - **Localhost**: login may be skipped for package picker / anonymous testing (`auth.requireLogin: false`).
 - LearnPack telemetry/grades: use `onComplete` / `postMessage` (`roleplay:complete`); host already knows the learner.

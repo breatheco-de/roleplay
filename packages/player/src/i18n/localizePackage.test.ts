@@ -77,7 +77,8 @@ describe("localizePackageForDisplay", () => {
       },
     });
     const d = localizePackageForDisplay(aiPkg, "es");
-    expect(d.openingText).toMatch(/Gracias por hacerte el tiempo/);
+    expect(d.openingText).toMatch(/Priya Okonkwo/);
+    expect(d.openingText).toMatch(/\{\{learnerFirstName\}\}/);
     expect(d.learnerCue).toMatch(/candidato/i);
     expect(d.criterionName("limit", "Limit")).toBe("Límite");
   });

@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { RoleplayPackage, RubricCriterion } from "@breatheco-de/roleplay-core";
 import { useLocale } from "../i18n/LocaleContext.js";
-import { localizePackageForDisplay } from "../i18n/localizePackage.js";
+import { displayFromSessionPackage } from "../i18n/localizePackage.js";
 import { LabelWithIcon, RpIcon, icons } from "./icons.js";
 import { getSessionModeCopy, type SessionModeLabel } from "./modeCopy.js";
 import { SessionModeSwitch } from "./SessionModeSwitch.js";
@@ -204,7 +204,7 @@ export function ExerciseReminder({
   settingsOpen = false,
 }: Props) {
   const { locale, t } = useLocale();
-  const display = localizePackageForDisplay(pkg, locale);
+  const display = displayFromSessionPackage(pkg, locale);
   const [open, setOpen] = useState(false);
   const goal = display.goals[0] ?? display.context.slice(0, 80);
   const criteria = pkg.rubric.criteria.slice(0, 8);

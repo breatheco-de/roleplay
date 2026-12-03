@@ -8,7 +8,7 @@ import type {
 } from "@breatheco-de/roleplay-core";
 import { useLocale } from "../i18n/LocaleContext.js";
 import {
-  localizePackageForDisplay,
+  displayFromSessionPackage,
   type LocalizedPackageDisplay,
 } from "../i18n/localizePackage.js";
 import { DownloadConversationMenu } from "./DownloadConversationMenu.js";
@@ -33,7 +33,7 @@ export type ResultsSceneProps = {
   format?: "chat" | "voice";
   messages: TranscriptMessage[];
   apiBaseUrl?: string;
-  /** Optional precomputed display helper; otherwise built via localizePackageForDisplay. */
+  /** Optional precomputed display helper; otherwise built via displayFromSessionPackage. */
   display?: LocalizedPackageDisplay;
   onRetryGrading: () => void;
   onRetake: () => void;
@@ -61,7 +61,7 @@ function visibleLevelLine(
 export function ResultsScene(props: ResultsSceneProps) {
   const { locale, t } = useLocale();
   const display =
-    props.display ?? localizePackageForDisplay(props.pkg, locale);
+    props.display ?? displayFromSessionPackage(props.pkg, locale);
   const [debriefOpen, setDebriefOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 

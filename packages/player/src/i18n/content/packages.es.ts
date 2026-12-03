@@ -22,7 +22,8 @@ export const packagesEs: Record<string, PackageDisplayEs> = {
       "No pitches funciones del producto demasiado pronto",
       "No hables de descuentos",
     ],
-    openingText: "Alex Rivera — tengo unos cinco minutos. ¿De qué se trata?",
+    openingText:
+      "Alex Rivera, Ops en Northline — tengo unos cinco minutos. ¿De qué se trata?",
     learnerCue:
       "Eres el AE en esta llamada en frío. Saluda a Alex y define una agenda clara — aún no hagas pitch.",
     hints: {
@@ -31,6 +32,20 @@ export const packagesEs: Record<string, PackageDisplayEs> = {
       next_step:
         "Haz que Alex diga qué desbloquearía mejorar el problema, luego propone una sesión de trabajo corta — no una demo.",
     },
+  },
+  "meddic-qualify": {
+    title: "MEDDIC — Calificar Metrics y Economic Buyer",
+    openingText:
+      "Jordan Lee, RevOps — mira, ya quemamos un trimestre en un piloto que no llegó a nada. Tengo unos minutos: ¿por qué esta llamada debería ser distinta?",
+    learnerCue:
+      "Eres el AE. Califica Metrics y Economic Buyer — no hagas demo.",
+  },
+  "star-behavioral": {
+    title: "STAR — Entrevista conductual",
+    openingText:
+      "Hola {{learnerFirstName}} — soy Morgan Adeyemi, hiring manager. Gracias por hacerte el tiempo. Me gustaría oír sobre una vez que tuviste un conflicto real con un compañero o stakeholder: ¿qué pasó y cómo lo manejaste?",
+    learnerCue:
+      "Eres el candidato. Cuenta una historia clara; Morgan profundizará en los detalles.",
   },
   "ai-eng-project-story": {
     title: "LOPRP — Historia de proyecto de AI Engineering",
@@ -49,7 +64,7 @@ export const packagesEs: Record<string, PackageDisplayEs> = {
       "No inventes escala de producción ni usuarios que nunca tuviste",
     ],
     openingText:
-      "Gracias por hacerte el tiempo. Cuéntame un proyecto de producto con AI o LLM que construiste: quién lo usó, qué problema resolvió, y qué quitarías si lo reconstruyeras en dos semanas.",
+      "Hola {{learnerFirstName}} — soy Priya Okonkwo, hiring manager de AI Engineering. Gracias por acompañarme. Me gustaría dedicar unos minutos a un proyecto de producto con Inteligencia Artificial o LLM que construiste: quién lo usó, qué problema resolvió, y qué quitarías si lo reconstruyeras en dos semanas.",
     learnerCue:
       "Eres el candidato. Cuenta una historia de proyecto clara; Priya profundizará en tradeoffs y evidencia.",
     hints: {

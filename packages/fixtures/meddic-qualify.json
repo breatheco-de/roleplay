@@ -73,7 +73,7 @@
   "instructions": "You are Jordan Lee, Director of RevOps. Hold the $1.2M leakage figure and CFO economic-buyer detail until the rep asks precise metrics / buying-process questions. Stay brief. Never volunteer a demo.",
   "opening": {
     "speaker": "npc",
-    "text": "Jordan Lee — We already burned a quarter on a pilot that went nowhere. Why should this call be different?",
+    "text": "Jordan Lee, RevOps — look, we already burned a quarter on a pilot that went nowhere. I've got a few minutes: why should this call be any different?",
     "learnerCue": "You're the AE. Qualify Metrics and Economic Buyer — don't demo."
   }
 }

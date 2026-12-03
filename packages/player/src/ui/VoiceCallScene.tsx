@@ -21,6 +21,10 @@ type Props = {
   micLevel: number;
   agentLine: string;
   userLine: string;
+  /** NPC display name for caption prefix (falls back to Them/Ellos). */
+  npcName?: string;
+  /** Learner display name for caption prefix (falls back to You/Tú). */
+  learnerName?: string;
   hint?: string | null;
   captionsOn: boolean;
   muted: boolean;
@@ -33,12 +37,26 @@ type Props = {
   onToggleSettings: () => void;
 };
 
+function captionPrefix(
+  name: string | undefined,
+  fallback: string,
+  genericNames: string[],
+): string {
+  const trimmed = name?.trim() ?? "";
+  if (!trimmed) return fallback;
+  const generics = new Set(genericNames.map((g) => g.trim().toLowerCase()));
+  if (generics.has(trimmed.toLowerCase())) return fallback;
+  return `${trimmed}:`;
+}
+
 export function VoiceCallScene({
   orbState,
   agentLevel,
   micLevel,
   agentLine,
   userLine,
+  npcName,
+  learnerName,
   hint,
   captionsOn,
   muted,
@@ -50,6 +68,16 @@ export function VoiceCallScene({
   const scale = 1 + Math.min(0.4, agentLevel * 0.7);
   const displayState: OrbState = muted ? "muted" : orbState;
   const micPct = muted ? 0 : Math.min(100, Math.round(micLevel * 100));
+  const agentPrefix = captionPrefix(npcName, t("voice.themPrefix"), [
+    "Counterpart",
+    "You",
+    "Tú",
+  ]);
+  const userPrefix = captionPrefix(learnerName, t("voice.youPrefix"), [
+    "You",
+    "Tú",
+    t("common.you"),
+  ]);
   return (
     <div className="rp-voice-stage">
       <div
@@ -77,12 +105,12 @@ export function VoiceCallScene({
         <div className="rp-captions">
           {agentLine ? (
             <div className="rp-caption-agent">
-              {t("voice.themPrefix")} {agentLine}
+              {agentPrefix} {agentLine}
             </div>
           ) : null}
           {userLine ? (
             <div className="rp-caption-you">
-              {t("voice.youPrefix")} {userLine}
+              {userPrefix} {userLine}
             </div>
           ) : null}
         </div>

@@ -23,6 +23,65 @@ function warnMissing(key: string): void {
   console.warn("[i18n] missing display translation", key);
 }
 
+function criterionHelpers(locale: SupportedLocale, pkgId: string) {
+  if (locale === "en") {
+    return {
+      criterionName: (_id: string, fallback: string) => fallback,
+      criterionDescription: (_id: string, fallback: string) => fallback,
+      checkpointLabel: (_id: string, fallback: string) => fallback,
+      checkpointDescription: (_id: string, fallback: string) => fallback,
+      hintText: (_id: string, fallback: string) => fallback,
+    };
+  }
+  const pack = packagesEs[pkgId];
+  return {
+    criterionName: (id: string, fallback: string) => {
+      const hit = criteriaEs[id]?.name;
+      if (!hit) warnMissing(`criterion.name:${id}`);
+      return hit ?? fallback;
+    },
+    criterionDescription: (id: string, fallback: string) => {
+      const hit = criteriaEs[id]?.description;
+      if (!hit) warnMissing(`criterion.description:${id}`);
+      return hit ?? fallback;
+    },
+    checkpointLabel: (id: string, fallback: string) => {
+      const hit = checkpointsEs[id]?.label;
+      if (!hit) warnMissing(`checkpoint.label:${id}`);
+      return hit ?? fallback;
+    },
+    checkpointDescription: (id: string, fallback: string) => {
+      const hit = checkpointsEs[id]?.description;
+      if (!hit) warnMissing(`checkpoint.description:${id}`);
+      return hit ?? fallback;
+    },
+    hintText: (id: string, fallback: string) => {
+      const hit = pack?.hints?.[id] ?? checkpointsEs[id]?.hint;
+      if (!hit) warnMissing(`hint:${pkgId}:${id}`);
+      return hit ?? fallback;
+    },
+  };
+}
+
+/**
+ * Read learner-facing strings from a session package that was already
+ * locale-overlaid + `{{token}}`-interpolated at boot.
+ */
+export function displayFromSessionPackage(
+  pkg: RoleplayPackage,
+  locale: SupportedLocale,
+): LocalizedPackageDisplay {
+  return {
+    title: pkg.title,
+    context: pkg.scenario.context,
+    goals: [...pkg.scenario.goals],
+    constraints: [...pkg.scenario.constraints],
+    openingText: pkg.opening?.text,
+    learnerCue: pkg.opening?.learnerCue,
+    ...criterionHelpers(locale, pkg.id),
+  };
+}
+
 /** UI-only localization of learner-facing package strings. Canonical pkg stays untouched. */
 export function localizePackageForDisplay(
   pkg: RoleplayPackage,
@@ -36,11 +95,7 @@ export function localizePackageForDisplay(
       constraints: [...pkg.scenario.constraints],
       openingText: pkg.opening?.text,
       learnerCue: pkg.opening?.learnerCue,
-      criterionName: (_id, fallback) => fallback,
-      criterionDescription: (_id, fallback) => fallback,
-      checkpointLabel: (_id, fallback) => fallback,
-      checkpointDescription: (_id, fallback) => fallback,
-      hintText: (_id, fallback) => fallback,
+      ...criterionHelpers("en", pkg.id),
     };
   }
 
@@ -54,30 +109,6 @@ export function localizePackageForDisplay(
     constraints: pack?.constraints ?? [...pkg.scenario.constraints],
     openingText: pack?.openingText ?? pkg.opening?.text,
     learnerCue: pack?.learnerCue ?? pkg.opening?.learnerCue,
-    criterionName: (id, fallback) => {
-      const hit = criteriaEs[id]?.name;
-      if (!hit) warnMissing(`criterion.name:${id}`);
-      return hit ?? fallback;
-    },
-    criterionDescription: (id, fallback) => {
-      const hit = criteriaEs[id]?.description;
-      if (!hit) warnMissing(`criterion.description:${id}`);
-      return hit ?? fallback;
-    },
-    checkpointLabel: (id, fallback) => {
-      const hit = checkpointsEs[id]?.label;
-      if (!hit) warnMissing(`checkpoint.label:${id}`);
-      return hit ?? fallback;
-    },
-    checkpointDescription: (id, fallback) => {
-      const hit = checkpointsEs[id]?.description;
-      if (!hit) warnMissing(`checkpoint.description:${id}`);
-      return hit ?? fallback;
-    },
-    hintText: (id, fallback) => {
-      const hit = pack?.hints?.[id] ?? checkpointsEs[id]?.hint;
-      if (!hit) warnMissing(`hint:${pkg.id}:${id}`);
-      return hit ?? fallback;
-    },
+    ...criterionHelpers(locale, pkg.id),
   };
 }

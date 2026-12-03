@@ -14,8 +14,9 @@ import {
 } from "@breatheco-de/roleplay-player";
 import "@breatheco-de/roleplay-player/styles.css";
 import {
+  detectBrowserLocale,
   mergeRoleplayConfig,
-  normalizeLocale,
+  resolveSessionLocale,
   type SupportedLocale,
 } from "@breatheco-de/roleplay-core";
 import baseConfig from "../roleplay.config";
@@ -46,8 +47,8 @@ const AUTH_COPY = {
   en: {
     brand: "4Geeks",
     title: "Sign in to practice",
-    lead: "Use your 4Geeks account so we can save your progress and identity for this session.",
-    cta: "Sign in with 4Geeks",
+    lead: "Redirecting you to 4Geeks login. After you sign in, you will return to this exercise.",
+    cta: "Continue to 4Geeks",
     profileTitle: "Almost there",
     profileLead: "You are signed in, but we could not load your profile. Try again.",
     retry: "Retry",
@@ -55,8 +56,8 @@ const AUTH_COPY = {
   es: {
     brand: "4Geeks",
     title: "Inicia sesión para practicar",
-    lead: "Usa tu cuenta de 4Geeks para guardar tu progreso e identidad en esta sesión.",
-    cta: "Iniciar sesión con 4Geeks",
+    lead: "Te estamos llevando al inicio de sesión de 4Geeks. Cuando entres, volverás a este ejercicio.",
+    cta: "Continuar a 4Geeks",
     profileTitle: "Casi listo",
     profileLead: "Ya iniciaste sesión, pero no pudimos cargar tu perfil. Inténtalo de nuevo.",
     retry: "Reintentar",
@@ -164,13 +165,23 @@ export default function EmbedPage() {
   }, [hostReady, breathecodeApiUrl, pathname, router]);
 
   const goToHostedLogin = useCallback(() => {
+    // Prefer the live address bar so deep-link querystrings survive login
+    // even if Next searchParams lag behind replaceState / hydration.
     const callback = buildAuthCallbackUrl(
       window.location.origin,
-      pathname,
-      searchParams.toString(),
+      window.location.pathname,
+      window.location.search.startsWith("?")
+        ? window.location.search.slice(1)
+        : window.location.search,
     );
     window.location.assign(buildHostedLoginUrl(breathecodeApiUrl, callback));
-  }, [breathecodeApiUrl, pathname, searchParams]);
+  }, [breathecodeApiUrl]);
+
+  // Unauthenticated deep links → hosted login with the same path + QS as callback.
+  useEffect(() => {
+    if (authPhase !== "loginRequired") return;
+    goToHostedLogin();
+  }, [authPhase, goToHostedLogin]);
 
   const retryProfile = useCallback(async () => {
     if (!pendingToken) return;
@@ -304,9 +315,12 @@ export default function EmbedPage() {
     [patchSearchParams],
   );
 
-  const pickerLocale = normalizeLocale(
-    searchParams.get("locale") ?? searchParams.get("lang") ?? config.locale,
-  );
+  const pickerLocale = resolveSessionLocale({
+    localeLocked: config.localeLocked,
+    queryLocale: searchParams.get("locale") ?? searchParams.get("lang"),
+    configLocale: config.locale,
+    browserLocale: detectBrowserLocale(),
+  });
   const pickerCopy = PICKER_COPY[pickerLocale];
   const authCopy = AUTH_COPY[pickerLocale];
 

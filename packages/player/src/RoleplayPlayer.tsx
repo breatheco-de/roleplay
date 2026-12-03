@@ -4,6 +4,8 @@ import {
   ScoringSkippedError,
   applySessionModeLocks,
   defineConfig,
+  detectBrowserLocale,
+  isRealLearnerName,
   mergeRoleplayConfig,
   normalizeLocale,
   resolveSessionLocale,
@@ -29,7 +31,11 @@ import {
   type CallbackHostHandlers,
 } from "./host/HostAdapter.js";
 import { LocaleProvider } from "./i18n/LocaleContext.js";
-import { localizePackageForDisplay } from "./i18n/localizePackage.js";
+import {
+  displayFromSessionPackage,
+  localizePackageForDisplay,
+} from "./i18n/localizePackage.js";
+import { personalizePackageForSession } from "./i18n/personalizePackage.js";
 import { loadSettingsLocale, saveSettingsLocale } from "./i18n/localeStore.js";
 import { t } from "./i18n/t.js";
 import { clearSession, loadSession, saveSession } from "./persistence/localStorage.js";
@@ -40,6 +46,7 @@ import {
   tryAcquireTabLock,
 } from "./persistence/tabGuard.js";
 import { fetchBreathecodeUserProfile } from "./auth/fetchUserProfile.js";
+import { resolveLearnerDisplayName } from "./auth/resolveLearnerDisplayName.js";
 import { createVoicePort } from "./voice/createVoicePort.js";
 import { BrowserVoiceAdapter } from "./voice/browser/BrowserVoiceAdapter.js";
 import {
@@ -202,6 +209,7 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
     loadSettingsLocale(config.session.persistKeyPrefix),
   );
   const [attemptLocale, setAttemptLocale] = useState<SupportedLocale | null>(null);
+  const browserLocale = useMemo(() => detectBrowserLocale(), []);
   const localeJustChangedRef = useRef(false);
   const conversationRef = useRef<ConversationPort | null>(null);
   const sttRef = useRef<SpeechToTextPort | null>(null);
@@ -216,12 +224,8 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
     configLocale: config.locale,
     settingsOverride: settingsLocale,
     attemptLocale,
+    browserLocale,
   });
-
-  const packageDisplay =
-    resolvedPackage instanceof Error
-      ? null
-      : localizePackageForDisplay(resolvedPackage, sessionLocale);
 
   const handleModeChange = modeLocked
     ? undefined
@@ -372,206 +376,253 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
       return;
     }
 
-    const sessionUserId = props.userId ?? config.auth.userId ?? resolvedUserId;
-    const restore =
-      config.storage === "local"
-        ? loadSession(
-            config.session.persistKeyPrefix,
-            resolvedPackage.id,
-            config.session.mode,
-            sessionUserId,
-          )
-        : null;
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
 
-    const restoreLocale =
-      restore?.locale != null && String(restore.locale).trim()
-        ? normalizeLocale(restore.locale)
-        : null;
-    if (restoreLocale) setAttemptLocale(restoreLocale);
-    else setAttemptLocale(null);
+    void (async () => {
+      const sessionUserId = props.userId ?? config.auth.userId ?? resolvedUserId;
+      const restore =
+        config.storage === "local"
+          ? loadSession(
+              config.session.persistKeyPrefix,
+              resolvedPackage.id,
+              config.session.mode,
+              sessionUserId,
+            )
+          : null;
 
-    const bootLocale = resolveSessionLocale({
-      localeLocked: config.localeLocked,
-      configLocale: config.locale,
-      settingsOverride: settingsLocale,
-      attemptLocale: restoreLocale,
-    });
-    const display = localizePackageForDisplay(resolvedPackage, bootLocale);
+      const restoreLocale =
+        restore?.locale != null && String(restore.locale).trim()
+          ? normalizeLocale(restore.locale)
+          : null;
+      if (restoreLocale) setAttemptLocale(restoreLocale);
+      else setAttemptLocale(null);
 
-    let conversation = props.conversation;
-    if (!conversation && config.conversation.transport === "httpStreaming" && config.apiBaseUrl) {
-      conversation = new HttpStreamingConversationAdapter(
-        config.apiBaseUrl,
-        resolvedPackage,
-        config.auth.token,
-        config.session.mode,
-        () => loadByokVendors(),
-      );
-    }
-    conversationRef.current = conversation ?? null;
-
-    const voice = props.voice ?? createVoicePort(config);
-    const scoreFinal =
-      config.apiBaseUrl ?
-        createHttpScoreFinal({
-          apiBaseUrl: config.apiBaseUrl,
-          getVendors: () => loadByokVendors(),
-        })
-      : undefined;
-    const ctrl = new SessionController({
-      config,
-      pkg: resolvedPackage,
-      conversation,
-      voice,
-      userId: sessionUserId,
-      sessionId: props.sessionId,
-      attemptId: config.auth.attemptId,
-      restore,
-      scoreFinal,
-      locale: bootLocale,
-      openingTextOverride: display.openingText,
-      learnerCueOverride: display.learnerCue,
-    });
-
-    if (conversation instanceof HttpStreamingConversationAdapter) {
-      conversation.setLocale(bootLocale);
-      conversation.setHandlers({
-        onNpcStarted: (turnId) => {
-          setBusy(true);
-          setOrbState("thinking");
-          setAgentLine("");
-          ctrl.handleNpcStarted(turnId);
-        },
-        onNpcToken: (turnId, delta) => {
-          setAgentLine((prev) => prev + delta);
-          setOrbState("speaking");
-          ctrl.handleNpcToken(turnId, delta);
-        },
-        onNpcCompleted: (turnId, text) => {
-          setBusy(false);
-          setOrbState("listening");
-          setAgentLine(text);
-          void ctrl.handleNpcCompleted(turnId, text).then(() => {
-            setMessages(ctrl.getTranscript());
-            const phase = ctrl.phase;
-            if (
-              config.storage === "local" &&
-              phase !== "ended" &&
-              phase !== "scored"
-            ) {
-              saveSession(config.session.persistKeyPrefix, ctrl.getSnapshot());
-            }
-          });
-        },
-        onError: (message) => {
-          setBusy(false);
-          ctrl.reportVoiceError("UNKNOWN", message, true);
-        },
+      const bootLocale = resolveSessionLocale({
+        localeLocked: config.localeLocked,
+        configLocale: config.locale,
+        settingsOverride: settingsLocale,
+        attemptLocale: restoreLocale,
+        browserLocale,
       });
-    }
+      const youLabel = t(bootLocale, "common.you");
+      const learnerDisplayName = await resolveLearnerDisplayName({
+        displayNameProp: props.displayName,
+        token: config.auth.token,
+        breathecodeApiUrl: config.auth.breathecodeApiUrl,
+        fallback: youLabel,
+      });
+      if (cancelled) return;
 
-    const unsub = ctrl.bus.onAny((event: RoleplayEvent) => {
-      host.publish(event);
+      if (isRealLearnerName(learnerDisplayName, [youLabel, "You", "Tú"])) {
+        setLearnerName(learnerDisplayName);
+      }
+
+      const display = localizePackageForDisplay(resolvedPackage, bootLocale);
+      const personalizedPkg = personalizePackageForSession(
+        resolvedPackage,
+        display,
+        {
+          learnerName: learnerDisplayName,
+          genericLearnerNames: [youLabel, "You", "Tú"],
+        },
+      );
+      const openingText = personalizedPkg.opening?.text;
+      const personalizedLearnerCue = personalizedPkg.opening?.learnerCue;
+
+      let conversation = props.conversation;
       if (
-        event.type === "session:error" &&
-        (event.code === "PACKAGE_INVALID" ||
-          event.code === "AUTH_REQUIRED" ||
-          event.code === "MODE_UNSUPPORTED")
+        !conversation &&
+        config.conversation.transport === "httpStreaming" &&
+        config.apiBaseUrl
       ) {
-        setFatal(event.message);
-        setGate("fatal");
-      }
-      if (event.type === "session:auto_ended") {
-        setEndReason(event.reason);
-      }
-      if (event.type === "rubric:criterion") {
-        setDripCriteria((prev) => {
-          const next = prev.filter((c) => c.criterionId !== event.criterion.criterionId);
-          next.push(event.criterion);
-          return next;
-        });
-        setGate((g) => (g === "live" || g === "scoring" ? "scoring" : g));
-      }
-      if (event.type === "rubric:final") {
-        setResult(event.result);
-        setDripCriteria(event.result.criteria);
-        setEndReason(ctrl.getSessionEndReason());
-        setGradingFailed(false);
-        setGradingSkipped(false);
-        setGate("results");
-        void ctrl.getVoicePort().disconnect();
-      }
-      if (event.type === "rubric:skipped") {
-        setResult(null);
-        setDripCriteria([]);
-        setEndReason(ctrl.getSessionEndReason());
-        setGradingFailed(false);
-        setGradingSkipped(true);
-        if (config.storage === "local") {
-          clearSession(config.session.persistKeyPrefix, ctrl.pkg.id);
-        }
-        setGate("results");
-        void ctrl.getVoicePort().disconnect();
-      }
-      if (event.type === "checkpoint:completed") {
-        setCompletedCheckpoints((prev) =>
-          prev.includes(event.checkpointId) ? prev : [...prev, event.checkpointId],
+        conversation = new HttpStreamingConversationAdapter(
+          config.apiBaseUrl,
+          personalizedPkg,
+          config.auth.token,
+          config.session.mode,
+          () => loadByokVendors(),
         );
-        const nextHint = ctrl.getAvailableHint();
-        setAvailableHint(nextHint);
-        setHintRevealed(nextHint ? ctrl.isHintRevealed(nextHint.hintId) : false);
-        setHintCollapsed(nextHint ? ctrl.isHintCollapsed(nextHint.hintId) : false);
       }
-      if (event.type === "hint:available" && event.hintId !== "opening-cue") {
-        setAvailableHint({ hintId: event.hintId, text: event.text });
-        setHintRevealed(ctrl.isHintRevealed(event.hintId));
-        setHintCollapsed(ctrl.isHintCollapsed(event.hintId));
-      }
-      if (event.type === "hint:shown") {
-        setHintRevealed(true);
-        setHintCollapsed(false);
-      }
-      if (event.type === "turn:npc_completed") {
-        setAgentLine(event.text);
-        setMessages(ctrl.getTranscript());
-      }
-      if (config.storage === "local" && event.type !== "turn:npc_token") {
-        saveSession(config.session.persistKeyPrefix, ctrl.getSnapshot());
-      }
-    });
+      if (cancelled) return;
+      conversationRef.current = conversation ?? null;
 
-    setController(ctrl);
-    void ctrl.boot().then(() => {
-      const knownFormat = ctrl.format;
-      if (knownFormat === "chat" || knownFormat === "voice") {
-        setLearnerFormat(knownFormat);
-      }
-      if (ctrl.phase === "format_prompt") setGate("format");
-      else if (ctrl.phase === "voice_devices") {
-        setGate("devices");
-        // deferred: startVoicePath needs controller state set first
-        queueMicrotask(() => {
-          void startVoicePathFor(ctrl);
-        });
-      } else if (ctrl.phase === "briefing") setGate("briefing");
-      else if (ctrl.phase === "in_session") {
-        setMessages(ctrl.getTranscript());
-        setCompletedCheckpoints(ctrl.getSnapshot().completedCheckpoints);
-        setLearnerCue(display.learnerCue);
-        const nextHint = ctrl.getAvailableHint();
-        setAvailableHint(nextHint);
-        setHintRevealed(nextHint ? ctrl.isHintRevealed(nextHint.hintId) : false);
-        setHintCollapsed(nextHint ? ctrl.isHintCollapsed(nextHint.hintId) : false);
-        setGate("live");
-        queueMicrotask(() => {
-          void assertMicsAvailable(ctrl);
-        });
-      } else if (ctrl.phase === "ended") setGate("fatal");
-    });
+      const voice = props.voice ?? createVoicePort(config);
+      const scoreFinal =
+        config.apiBaseUrl
+          ? createHttpScoreFinal({
+              apiBaseUrl: config.apiBaseUrl,
+              getVendors: () => loadByokVendors(),
+            })
+          : undefined;
+      const ctrl = new SessionController({
+        config,
+        pkg: personalizedPkg,
+        conversation,
+        voice,
+        userId: sessionUserId,
+        sessionId: props.sessionId,
+        attemptId: config.auth.attemptId,
+        restore,
+        scoreFinal,
+        locale: bootLocale,
+        openingTextOverride: openingText,
+        learnerCueOverride: personalizedLearnerCue,
+      });
 
+      if (conversation instanceof HttpStreamingConversationAdapter) {
+        conversation.setLocale(bootLocale);
+        conversation.setHandlers({
+          onNpcStarted: (turnId) => {
+            setBusy(true);
+            setOrbState("thinking");
+            setAgentLine("");
+            ctrl.handleNpcStarted(turnId);
+          },
+          onNpcToken: (turnId, delta) => {
+            setAgentLine((prev) => prev + delta);
+            setOrbState("speaking");
+            ctrl.handleNpcToken(turnId, delta);
+          },
+          onNpcCompleted: (turnId, text) => {
+            setBusy(false);
+            setOrbState("listening");
+            setAgentLine(text);
+            void ctrl.handleNpcCompleted(turnId, text).then(() => {
+              setMessages(ctrl.getTranscript());
+              const phase = ctrl.phase;
+              if (
+                config.storage === "local" &&
+                phase !== "ended" &&
+                phase !== "scored"
+              ) {
+                saveSession(config.session.persistKeyPrefix, ctrl.getSnapshot());
+              }
+            });
+          },
+          onError: (message) => {
+            setBusy(false);
+            ctrl.reportVoiceError("UNKNOWN", message, true);
+          },
+        });
+      }
+
+      unsub = ctrl.bus.onAny((event: RoleplayEvent) => {
+        host.publish(event);
+        if (
+          event.type === "session:error" &&
+          (event.code === "PACKAGE_INVALID" ||
+            event.code === "AUTH_REQUIRED" ||
+            event.code === "MODE_UNSUPPORTED")
+        ) {
+          setFatal(event.message);
+          setGate("fatal");
+        }
+        if (event.type === "session:auto_ended") {
+          setEndReason(event.reason);
+        }
+        if (event.type === "rubric:criterion") {
+          setDripCriteria((prev) => {
+            const next = prev.filter(
+              (c) => c.criterionId !== event.criterion.criterionId,
+            );
+            next.push(event.criterion);
+            return next;
+          });
+          setGate((g) => (g === "live" || g === "scoring" ? "scoring" : g));
+        }
+        if (event.type === "rubric:final") {
+          setResult(event.result);
+          setDripCriteria(event.result.criteria);
+          setEndReason(ctrl.getSessionEndReason());
+          setGradingFailed(false);
+          setGradingSkipped(false);
+          setGate("results");
+          void ctrl.getVoicePort().disconnect();
+        }
+        if (event.type === "rubric:skipped") {
+          setResult(null);
+          setDripCriteria([]);
+          setEndReason(ctrl.getSessionEndReason());
+          setGradingFailed(false);
+          setGradingSkipped(true);
+          if (config.storage === "local") {
+            clearSession(config.session.persistKeyPrefix, ctrl.pkg.id);
+          }
+          setGate("results");
+          void ctrl.getVoicePort().disconnect();
+        }
+        if (event.type === "checkpoint:completed") {
+          setCompletedCheckpoints((prev) =>
+            prev.includes(event.checkpointId)
+              ? prev
+              : [...prev, event.checkpointId],
+          );
+          const nextHint = ctrl.getAvailableHint();
+          setAvailableHint(nextHint);
+          setHintRevealed(nextHint ? ctrl.isHintRevealed(nextHint.hintId) : false);
+          setHintCollapsed(
+            nextHint ? ctrl.isHintCollapsed(nextHint.hintId) : false,
+          );
+        }
+        if (event.type === "hint:available" && event.hintId !== "opening-cue") {
+          setAvailableHint({ hintId: event.hintId, text: event.text });
+          setHintRevealed(ctrl.isHintRevealed(event.hintId));
+          setHintCollapsed(ctrl.isHintCollapsed(event.hintId));
+        }
+        if (event.type === "hint:shown") {
+          setHintRevealed(true);
+          setHintCollapsed(false);
+        }
+        if (event.type === "turn:npc_completed") {
+          setAgentLine(event.text);
+          setMessages(ctrl.getTranscript());
+        }
+        if (config.storage === "local" && event.type !== "turn:npc_token") {
+          saveSession(config.session.persistKeyPrefix, ctrl.getSnapshot());
+        }
+      });
+
+      if (cancelled) {
+        unsub();
+        return;
+      }
+
+      setController(ctrl);
+      void ctrl.boot().then(() => {
+        if (cancelled) return;
+        const knownFormat = ctrl.format;
+        if (knownFormat === "chat" || knownFormat === "voice") {
+          setLearnerFormat(knownFormat);
+        }
+        if (ctrl.phase === "format_prompt") setGate("format");
+        else if (ctrl.phase === "voice_devices") {
+          setGate("devices");
+          queueMicrotask(() => {
+            void startVoicePathFor(ctrl);
+          });
+        } else if (ctrl.phase === "briefing") setGate("briefing");
+        else if (ctrl.phase === "in_session") {
+          setMessages(ctrl.getTranscript());
+          setCompletedCheckpoints(ctrl.getSnapshot().completedCheckpoints);
+          setLearnerCue(personalizedLearnerCue);
+          const nextHint = ctrl.getAvailableHint();
+          setAvailableHint(nextHint);
+          setHintRevealed(nextHint ? ctrl.isHintRevealed(nextHint.hintId) : false);
+          setHintCollapsed(
+            nextHint ? ctrl.isHintCollapsed(nextHint.hintId) : false,
+          );
+          setGate("live");
+          queueMicrotask(() => {
+            void assertMicsAvailable(ctrl);
+          });
+        } else if (ctrl.phase === "ended") setGate("fatal");
+      });
+    })();
 
     return () => {
-      unsub();
+      cancelled = true;
+      unsub?.();
       conversationRef.current = null;
       releaseTabLock(resolvedPackage.id, ownerId);
     };
@@ -958,8 +1009,10 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
   if (gate === "briefing") {
     const npc = controller.pkg.characters[0];
     const modeCopy = getSessionModeCopy(config.session.mode, sessionLocale);
-    const briefingDisplay =
-      packageDisplay ?? localizePackageForDisplay(controller.pkg, sessionLocale);
+    const briefingDisplay = displayFromSessionPackage(
+      controller.pkg,
+      sessionLocale,
+    );
     const canSwitchMode = !modeLocked && typeof handleModeChange === "function";
     return withLocale(
       <div className="rp-root">
@@ -1017,7 +1070,10 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
                     setCompletedCheckpoints(
                       controller.getSnapshot().completedCheckpoints,
                     );
-                    setLearnerCue(briefingDisplay.learnerCue);
+                    setLearnerCue(
+                      controller.pkg.opening?.learnerCue ??
+                        briefingDisplay.learnerCue,
+                    );
                     const nextHint = controller.getAvailableHint();
                     setAvailableHint(nextHint);
                     setHintRevealed(
@@ -1052,8 +1108,10 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
       : gradingFailed ? "failed"
       : gate === "scoring" ? "scoring"
       : "results";
-    const resultsDisplay =
-      packageDisplay ?? localizePackageForDisplay(controller.pkg, sessionLocale);
+    const resultsDisplay = displayFromSessionPackage(
+      controller.pkg,
+      sessionLocale,
+    );
     return withLocale(
       <ResultsScene
         pkg={controller.pkg}
@@ -1289,6 +1347,8 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
             micLevel={micLevel}
             agentLine={agentLine}
             userLine={userLine}
+            npcName={npcName}
+            learnerName={learnerName}
             hint={audioHint}
             captionsOn={captionsOn}
             muted={muted}
