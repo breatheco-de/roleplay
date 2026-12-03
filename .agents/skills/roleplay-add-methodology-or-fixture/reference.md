@@ -73,9 +73,9 @@ Spanish learner-facing overlays: `packages/player/src/i18n/content/packages.es.t
 | Surface | Audience | Purpose |
 |---------|----------|---------|
 | `scenario.context` / `goals` / `constraints` | Learner | What the exercise is and what success looks like |
-| `instructions` | NPC / model | How the counterpart behaves, what to withhold, what to reward |
+| `instructions` | NPC / model | How the counterpart behaves, what to withhold, what to reward. Interviews: after greeting, deliver the substantive stem once if no story yet |
 | `characters[].hiddenFacts` | NPC only | Facts revealed only when the learner earns them |
-| `opening.text` | First beat | Interviews: who I am + thanks only. Sales: buyer intro + situation + challenge (warm, in character) |
+| `opening.text` | First beat | Interviews: who I am + thanks only (stem lives in `instructions`, not here). Sales: buyer intro + situation + challenge (warm, in character) |
 | `opening.learnerCue` | Learner | Short cue after the opening (interviews: greet → when asked, story) |
 
 ## SPIN worked mapping

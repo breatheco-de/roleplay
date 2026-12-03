@@ -28,7 +28,7 @@ Use SPIN as the completeness reference:
 
 ## Template variables and openings
 
-Fixtures may use `{{learnerName}}`, `{{learnerFirstName}}`, and `{{npcName}}` in openings, scenario copy, and NPC prompts. Unknown tokens fail `pnpm check:templates`. Prefer warm openings by domain: interviews = who I am + thanks only (soft stem next turn if no story yet); sales = buyer intro + situation + challenge. Use the learner’s name only when the NPC would know it (interviews yes; cold-call sales no). ES overlays live in `packages/player/src/i18n/content/packages.es.ts`.
+Fixtures may use `{{learnerName}}`, `{{learnerFirstName}}`, and `{{npcName}}` in openings, scenario copy, and NPC prompts. Unknown tokens fail `pnpm check:templates`. Prefer warm openings by domain: interviews = who I am + thanks only (substantive stem next turn if no story yet — not packed into the greeting); sales = buyer intro + situation + challenge. Use the learner’s name only when the NPC would know it (interviews yes; cold-call sales no). ES overlays live in `packages/player/src/i18n/content/packages.es.ts`.
 
 Details: skill [reference.md](../.agents/skills/roleplay-add-methodology-or-fixture/reference.md).
 

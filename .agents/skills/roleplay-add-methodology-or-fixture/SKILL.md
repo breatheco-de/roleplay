@@ -72,7 +72,7 @@ Implementation: `packages/core/src/package/interpolatePackage.ts`.
 
 Do not meta-narrate “this is practice.” Domain-specific first beats:
 
-- **Interviews:** opening = who I am + thanks only (greet with `{{learnerFirstName}}` when natural). Soft stem on the next NPC turn **only if** the learner has not started a real story yet; put multi-part depth in follow-ups, not one stacked question. `learnerCue`: greet back; when asked, tell one clear story.
+- **Interviews:** opening = who I am + thanks only (greet with `{{learnerFirstName}}` when natural). On the next NPC turn, deliver the **substantive interview stem once** if the learner has not started a real story yet (rich brief is expected — e.g. who/problem/what you'd cut). Do **not** put that stem in the opening / same breath as the greeting. After the story starts, deepen one angle at a time. `learnerCue`: greet back; when asked, tell one clear story.
 - **Sales:** opening = buyer intro + situation + challenge (warm in-world; slightly less abrupt). Learner opens/agendas after that. No magical learner-name use on cold calls.
 
 ## Hard rules
