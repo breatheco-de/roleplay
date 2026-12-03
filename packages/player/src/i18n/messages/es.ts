@@ -49,6 +49,7 @@ export const es: Messages = {
   "voice.end": "Terminar",
   "voice.youPrefix": "Tú:",
   "voice.themPrefix": "Ellos:",
+  "voice.micLevel": "Nivel de tu micrófono",
   "voice.didntCatch": "No te escuchamos — inténtalo de nuevo",
   "voice.ttsOpenFail": "No se pudo reproducir el audio — aún puedes hablar.",
   "voice.ttsReplyFail": "No se pudo reproducir la respuesta — lee el subtítulo.",

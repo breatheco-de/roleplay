@@ -305,6 +305,35 @@
   animation: rp-breathe 1.6s ease-in-out infinite;
 }
 
+.rp-mic-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: min(160px, 42vw);
+  color: var(--rp-muted);
+}
+
+.rp-mic-meter[data-muted="true"] {
+  opacity: 0.45;
+}
+
+.rp-mic-meter-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--rp-border);
+  overflow: hidden;
+}
+
+.rp-mic-meter-track > span {
+  display: block;
+  height: 100%;
+  width: var(--rp-level, 0%);
+  border-radius: inherit;
+  background: var(--rp-accent);
+  transition: width 60ms linear;
+}
+
 .rp-state-label {
   display: inline-flex;
   align-items: center;

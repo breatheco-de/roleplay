@@ -243,7 +243,8 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
   const [agentLine, setAgentLine] = useState("");
   const [userLine, setUserLine] = useState("");
   const [orbState, setOrbState] = useState<OrbState>("idle");
-  const [level, setLevel] = useState(0);
+  const [micLevel, setMicLevel] = useState(0);
+  const [agentLevel, setAgentLevel] = useState(0);
   const [muted, setMuted] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [captionsOn, setCaptionsOn] = useState(config.ui.captionsDefault);
@@ -349,7 +350,8 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
     setAgentLine("");
     setUserLine("");
     setOrbState("idle");
-    setLevel(0);
+    setMicLevel(0);
+    setAgentLevel(0);
     setMuted(false);
     setSettingsOpen(false);
     setDiagnosis(null);
@@ -579,7 +581,13 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
 
   useEffect(() => {
     if (!controller) return;
-    return controller.getVoicePort().onLevel((l) => setLevel(l));
+    const voice = controller.getVoicePort();
+    const offMic = voice.onLevel((l) => setMicLevel(l));
+    const offRemote = voice.onRemoteLevel?.((l) => setAgentLevel(l));
+    return () => {
+      offMic();
+      offRemote?.();
+    };
   }, [controller]);
 
   useEffect(() => {
@@ -1277,7 +1285,8 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
         {controller.format === "voice" ? (
           <VoiceCallScene
             orbState={orbState}
-            level={level}
+            agentLevel={agentLevel}
+            micLevel={micLevel}
             agentLine={agentLine}
             userLine={userLine}
             hint={audioHint}
@@ -1343,7 +1352,7 @@ export function RoleplayPlayer(props: RoleplayPlayerProps) {
           outputs={outputs}
           inputId={inputId}
           outputId={outputId}
-          level={level}
+          level={micLevel}
           captionsOn={captionsOn}
           allowCamera={config.ui.allowCamera}
           locale={sessionLocale}

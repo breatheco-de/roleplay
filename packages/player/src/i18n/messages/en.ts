@@ -47,6 +47,7 @@ export const en = {
   "voice.end": "End",
   "voice.youPrefix": "You:",
   "voice.themPrefix": "Them:",
+  "voice.micLevel": "Your microphone level",
   "voice.didntCatch": "Didn’t catch that — try again",
   "voice.ttsOpenFail": "Couldn’t play audio — you can still speak.",
   "voice.ttsReplyFail": "Couldn’t play the reply — read the caption.",

@@ -21,8 +21,8 @@ export class BrowserVoiceAdapter implements VoicePort {
   private raf = 0;
   private outputDeviceId: string | undefined;
   private playbackEl: HTMLAudioElement | null = null;
-  private micData: Uint8Array | null = null;
-  private remoteData: Uint8Array | null = null;
+  private micData: Uint8Array<ArrayBuffer> | null = null;
+  private remoteData: Uint8Array<ArrayBuffer> | null = null;
 
   async connect(_ctx: VoiceConnectContext): Promise<void> {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
@@ -62,6 +62,7 @@ export class BrowserVoiceAdapter implements VoicePort {
     if (typeof document === "undefined") {
       throw Object.assign(new Error("No document"), { code: "VOICE_UNSUPPORTED" });
     }
+    this.ensureAudioContext();
     if (!this.playbackEl) {
       this.playbackEl = document.createElement("audio");
       this.playbackEl.preload = "auto";
@@ -164,19 +165,36 @@ export class BrowserVoiceAdapter implements VoicePort {
         // Unsupported sink — ignore
       }
     }
+    // After MediaElementSource routing, sink often lives on the AudioContext.
+    const ctx = this.audioContext as (AudioContext & {
+      setSinkId?: (id: string) => Promise<void>;
+    }) | null;
+    if (ctx && typeof ctx.setSinkId === "function") {
+      try {
+        await ctx.setSinkId(this.outputDeviceId);
+      } catch {
+        // Unsupported — ignore
+      }
+    }
   }
 
   private ensureAudioContext(): AudioContext | null {
     if (typeof AudioContext === "undefined") return null;
     if (!this.audioContext || this.audioContext.state === "closed") {
+      // Element can only have one MediaElementSource lifetime — drop if bound.
+      const dropPlaybackEl = this.playbackSource !== null;
       this.audioContext = new AudioContext();
-      // Graph nodes from a closed context are dead — rebuild on next attach.
       this.micSource = null;
       this.playbackSource = null;
       this.micAnalyser = null;
       this.remoteAnalyser = null;
       this.micData = null;
       this.remoteData = null;
+      if (dropPlaybackEl && this.playbackEl) {
+        this.playbackEl.pause();
+        this.playbackEl.src = "";
+        this.playbackEl = null;
+      }
     }
     return this.audioContext;
   }
@@ -191,7 +209,7 @@ export class BrowserVoiceAdapter implements VoicePort {
     analyser.connect(ctx.destination);
     this.playbackSource = source;
     this.remoteAnalyser = analyser;
-    this.remoteData = new Uint8Array(analyser.frequencyBinCount);
+    this.remoteData = new Uint8Array(analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>;
     void ctx.resume();
     this.startTick();
   }
@@ -208,7 +226,7 @@ export class BrowserVoiceAdapter implements VoicePort {
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
       this.micAnalyser = analyser;
-      this.micData = new Uint8Array(analyser.frequencyBinCount);
+      this.micData = new Uint8Array(analyser.frequencyBinCount) as Uint8Array<ArrayBuffer>;
     }
     source.connect(this.micAnalyser);
     void ctx.resume();
@@ -241,7 +259,7 @@ export class BrowserVoiceAdapter implements VoicePort {
   }
 }
 
-function averageLevel(data: Uint8Array): number {
+function averageLevel(data: Uint8Array<ArrayBuffer>): number {
   let sum = 0;
   for (let i = 0; i < data.length; i++) sum += data[i]!;
   return sum / (data.length || 1) / 255;

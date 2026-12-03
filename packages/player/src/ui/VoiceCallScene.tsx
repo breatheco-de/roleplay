@@ -15,7 +15,10 @@ const ORB_ICONS: Record<OrbState, RpIconName> = {
 
 type Props = {
   orbState: OrbState;
-  level: number;
+  /** Agent/TTS playback level — drives the orb. */
+  agentLevel: number;
+  /** Local mic level — drives the small user meter. */
+  micLevel: number;
   agentLine: string;
   userLine: string;
   hint?: string | null;
@@ -32,7 +35,8 @@ type Props = {
 
 export function VoiceCallScene({
   orbState,
-  level,
+  agentLevel,
+  micLevel,
   agentLine,
   userLine,
   hint,
@@ -43,8 +47,9 @@ export function VoiceCallScene({
   onToggleSettings,
 }: Props) {
   const { t } = useLocale();
-  const scale = 1 + Math.min(0.35, level * 0.5);
+  const scale = 1 + Math.min(0.4, agentLevel * 0.7);
   const displayState: OrbState = muted ? "muted" : orbState;
+  const micPct = muted ? 0 : Math.min(100, Math.round(micLevel * 100));
   return (
     <div className="rp-voice-stage">
       <div
@@ -56,6 +61,16 @@ export function VoiceCallScene({
       <div className="rp-state-label">
         <RpIcon icon={ORB_ICONS[displayState]} size={18} />
         <span>{displayState}</span>
+      </div>
+      <div
+        className="rp-mic-meter"
+        data-muted={muted ? "true" : "false"}
+        aria-label={t("voice.micLevel")}
+      >
+        <RpIcon icon={muted ? icons.micOff : icons.mic} size={14} />
+        <div className="rp-mic-meter-track" aria-hidden>
+          <span style={{ ["--rp-level" as string]: `${micPct}%` }} />
+        </div>
       </div>
       {hint ? <p className="rp-audio-hint">{hint}</p> : null}
       {captionsOn && (
