@@ -12,8 +12,6 @@ export type DevPackageMeta = {
   package: RoleplayPackage;
 };
 
-export const DEFAULT_PACKAGE_ID = "spin-discovery";
-
 export const DEV_PACKAGES: DevPackageMeta[] = [
   {
     id: "spin-discovery",
@@ -50,10 +48,6 @@ const byId = new Map(DEV_PACKAGES.map((entry) => [entry.id, entry]));
 export function getDevPackage(id: string | null | undefined): DevPackageMeta | undefined {
   if (!id) return undefined;
   return byId.get(id);
-}
-
-export function getDefaultDevPackage(): DevPackageMeta {
-  return byId.get(DEFAULT_PACKAGE_ID)!;
 }
 
 export function isLocalHost(hostname: string): boolean {

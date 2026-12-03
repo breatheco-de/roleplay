@@ -114,9 +114,9 @@ export const en = {
   "diagnose.settings": "Settings",
   "diagnose.continueAnyway": "Continue anyway",
 
-  "embed.pickerEyebrow": "Localhost only",
+  "embed.pickerEyebrow": "Roleplay",
   "embed.pickerTitle": "Choose exercise",
-  "embed.pickerLead": "Pick a roleplay package to load. Production embeds skip this menu.",
+  "embed.pickerLead": "Pick a roleplay package to load.",
   "embed.backTo": "Back to {title}",
 } as const;
 

@@ -116,9 +116,8 @@ export const es: Messages = {
   "diagnose.settings": "Ajustes",
   "diagnose.continueAnyway": "Continuar de todos modos",
 
-  "embed.pickerEyebrow": "Solo en localhost",
+  "embed.pickerEyebrow": "Roleplay",
   "embed.pickerTitle": "Elige un ejercicio",
-  "embed.pickerLead":
-    "Elige un paquete de roleplay para cargar. En producción no aparece este menú.",
+  "embed.pickerLead": "Elige un paquete de roleplay para cargar.",
   "embed.backTo": "Volver a {title}",
 };

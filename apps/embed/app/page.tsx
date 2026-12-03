@@ -21,23 +21,22 @@ import {
 import baseConfig from "../roleplay.config";
 import {
   DEV_PACKAGES,
-  getDefaultDevPackage,
   getDevPackage,
   isLocalHost,
 } from "../lib/devPackages";
 
 const PICKER_COPY = {
   en: {
-    eyebrow: "Localhost only",
+    eyebrow: "Roleplay",
     title: "Choose exercise",
-    lead: "Pick a roleplay package to load. Production embeds skip this menu.",
+    lead: "Pick a roleplay package to load.",
     backTo: (title: string) => `Back to ${title}`,
     resume: "Resume current",
   },
   es: {
-    eyebrow: "Solo en localhost",
+    eyebrow: "Roleplay",
     title: "Elige un ejercicio",
-    lead: "Elige un paquete de roleplay para cargar. En producción no aparece este menú.",
+    lead: "Elige un paquete de roleplay para cargar.",
     backTo: (title: string) => `Volver a ${title}`,
     resume: "Continuar actual",
   },
@@ -203,12 +202,9 @@ export default function EmbedPage() {
   const activeEntry = useMemo(() => {
     if (qsEntry) return qsEntry;
     if (!hostReady) return null;
-    if (local) {
-      if (pickedId) return getDevPackage(pickedId) ?? null;
-      return null;
-    }
-    return getDefaultDevPackage();
-  }, [qsEntry, hostReady, local, pickedId]);
+    if (pickedId) return getDevPackage(pickedId) ?? null;
+    return null;
+  }, [qsEntry, hostReady, pickedId]);
 
   const resumeEntry = useMemo(() => getDevPackage(resumeId) ?? null, [resumeId]);
 
@@ -353,7 +349,7 @@ export default function EmbedPage() {
     );
   }
 
-  if (local && !activeEntry) {
+  if (!activeEntry) {
     return (
       <div style={shellStyle}>
         <main style={menuStyle}>
@@ -397,7 +393,7 @@ export default function EmbedPage() {
     );
   }
 
-  const pkg = (activeEntry ?? getDefaultDevPackage()).package;
+  const pkg = activeEntry.package;
   const resolvedDisplayName = displayName?.trim() || authSession?.displayName;
 
   return (
@@ -413,7 +409,7 @@ export default function EmbedPage() {
         displayName={resolvedDisplayName}
         apiBaseUrl={config.apiBaseUrl || (typeof window !== "undefined" ? window.location.origin : "")}
         hostMode="postMessage"
-        onChangeExercise={local ? changeExercise : undefined}
+        onChangeExercise={changeExercise}
         onLocaleChange={syncLocaleInUrl}
         onFormatChange={syncFormatInUrl}
         onModeChange={config.session.modeLocked ? undefined : syncModeInUrl}
