@@ -1,24 +1,41 @@
 # Engineering Overview
 
-**Roleplay** is an embeddable practice-and-assessment engine for conversational skills. Learners rehearse realistic scenarios (sales discovery, behavioral interviews, and similar frameworks) against an AI counterpart, then receive criterion-level feedback grounded in evidence from the transcript.
+**Roleplay** is a production-grade, embeddable **practice-and-assessment engine** for conversational skills. Learners rehearse realistic scenarios against an AI counterpart—then receive **criterion-level, evidence-backed** feedback from the transcript. The same content artifact powers formative rehearsal and summative attempts without forking the scenario tree.
 
-This document describes the technical architecture and how design choices map to educational outcomes. It is written for engineering recruiters and technical hiring partners evaluating system design, product craft, and learning-science alignment.
+This document is written for **engineering recruiters and senior engineers**: system design, patterns, and how learning-science constraints are encoded in runtime behavior. Product positioning lives in [product.md](product.md).
 
 ---
 
-## 1. Product intent
+## Highlights at a glance
+
+| Signal | What’s in the repo |
+|--------|--------------------|
+| **Hexagonal domain** | `@breatheco-de/roleplay-core` — pure TypeScript, **no React, no I/O** |
+| **Dual-mode engine** | Practice vs Assessment as **platform policy overlays**, one `RoleplayPackage` |
+| **Schema-driven content** | Zod-validated Config · MethodologyTemplate · RoleplayPackage |
+| **Explicit FSM** | Session lifecycle with illegal transitions rejected + typed **EventBus** |
+| **Fail-closed grading** | Incomplete rubrics never become a successful grade |
+| **Host-agnostic delivery** | LearnPack markdown fence **or** iframe `postMessage` protocol v1 |
+| **Monorepo craft** | pnpm workspaces · Turborepo · Vitest · Next.js brain on Vercel |
+| **Shipped methodologies** | SPIN · MEDDIC · STAR · LOPRP (+ fixtures as runtime packages) |
+| **Voice without WebRTC rooms** | Browser media + HTTP STT/TTS (Deepgram / ElevenLabs behind ports) |
+| **i18n** | `en` / `es` UI and speech locale |
+
+---
+
+## 1. Product intent (encoded in runtime)
 
 | Mode | Pedagogical role | Runtime behavior |
 |------|------------------|------------------|
 | **Practice** | Formative rehearsal | Coaching-friendly NPC policy, resumable drafts, optional hints, retakes |
 | **Assessment** | Summative attempt | Strict NPC policy, no resume after refresh, token-gated attempts, turn/time caps |
 
-The same content artifact (a **RoleplayPackage**) drives both modes. Mode-specific policy is applied as a platform overlay rather than forking scenarios—so instructional designers author once, and the engine enforces formative vs. summative constraints consistently.
+Instructional designers **author once**. Mode-specific policy is a platform overlay—not a scenario fork—so formative vs summative constraints stay consistent as content scales.
 
-**Success criteria for the product:**
+**Engineering success criteria:**
 
-1. **Transferable skill practice** — scenarios encode methodology (SPIN, MEDDIC, STAR, …) without the runtime hard-coding framework names into control flow.
-2. **Credible assessment** — grades are rubric-complete, evidence-backed, and fail closed when scoring is incomplete.
+1. **Transferable skill practice** — methodologies (SPIN, MEDDIC, STAR, …) live in data; the runtime never `switch`es on framework slug.
+2. **Credible assessment** — rubric-complete, evidence-backed grades; **fail closed** when scoring is incomplete.
 3. **Host-agnostic delivery** — native React mount (LearnPack) or iframe embed with a typed event protocol for LMS gradebooks.
 
 ---
@@ -61,7 +78,7 @@ The same content artifact (a **RoleplayPackage**) drives both modes. Mode-specif
 | `packages/fixtures` | Self-contained **RoleplayPackage** JSON (runtime source of truth) |
 | `examples/*` | LearnPack course samples with fence + on-disk package |
 
-Tooling: **pnpm workspaces**, **Turborepo** task graph, **TypeScript** throughout, **Vitest** for core unit tests, **Zod** for runtime contracts.
+**Tooling:** pnpm workspaces · Turborepo task graph · TypeScript throughout · Vitest for core unit tests · Zod for runtime contracts.
 
 ---
 
@@ -69,36 +86,36 @@ Tooling: **pnpm workspaces**, **Turborepo** task graph, **TypeScript** throughou
 
 ### 3.1 Ports and adapters (hexagonal core)
 
-The domain depends on interfaces, not vendors:
+The domain depends on **interfaces**, not vendors:
 
 - **ConversationPort** — learner turns in, NPC tokens out (HTTP streaming or mock).
 - **VoicePort** — mic/speakers lifecycle (browser MediaDevices or noop).
-- **SpeechToTextPort / TextToSpeechPort** — STT/TTS providers behind config (`deepgram` | `elevenlabs`).
+- **SpeechToTextPort / TextToSpeechPort** — STT/TTS behind config (`deepgram` | `elevenlabs`).
 - **ScoreFinalFn** — progressive final grading injected into the session controller.
 
-Swapping speech vendors or transport is a configuration change, not a rewrite of session logic. Tests use mock/fake adapters without network.
+Swapping speech vendors or transport is a **configuration change**, not a rewrite of session logic. Tests use mock/fake adapters without network—classic dependency inversion applied to productized AI.
 
 ### 3.2 Schema-driven content (“content as data”)
 
 Three first-class artifacts, each Zod-validated:
 
-1. **RoleplayConfig** (`defineConfig`) — how the player runs: API base URL, voice providers, storage, UI flags, auth policy.
+1. **RoleplayConfig** (`defineConfig`) — API base URL, voice providers, storage, UI flags, auth policy.
 2. **MethodologyTemplate** — authoring presets: rubric, checkpoints, prompt hints, scenario scaffolds. Versioned (`v1.json`, `v2.json` on breaking meaning).
 3. **RoleplayPackage** — play-time source of truth: scenario, NPC persona + hidden facts, checkpoints, rubric, opening beat, mode overrides.
 
-**Invariant:** the player never `switch`es on methodology slug. Runtime consumes only the inlined package. Templates are apply-and-copy into fixtures; updating a template does not silently mutate shipped packages (immutability for instructional integrity).
+**Invariant:** the player never branches on methodology slug. Runtime consumes only the inlined package. Templates are apply-and-copy into fixtures; updating a template does **not** silently mutate shipped packages (immutability for instructional integrity).
 
 ### 3.3 Explicit session state machine
 
-Session lifecycle is a finite-state machine (not ad-hoc UI flags):
+```
+boot → ready → format_prompt | voice_devices → briefing → in_session → debrief → scored → ended
+```
 
-`boot → ready → format_prompt | voice_devices → briefing → in_session → debrief → scored → ended`
-
-Illegal transitions are rejected. That yields predictable UX under edge cases (missing format, voice fallback to chat, abort, auto-end on time/turns) and a clean telemetry surface via a typed **EventBus**.
+Illegal transitions are rejected. That yields predictable UX under edge cases (missing format, voice fallback to chat, abort, auto-end on time/turns) and a clean telemetry surface via a typed **EventBus**—session control as a first-class protocol, not scattered UI flags.
 
 ### 3.4 Fail closed
 
-Invalid packages, incomplete rubric scores, and missing assessment tokens fail loudly. Mid-call checkpoint stubs are telemetry-only; learners never see stub mid-scores as a successful grade. `onComplete` / `roleplay:complete` fire only after a successful `rubric:final`.
+Invalid packages, incomplete rubric scores, and missing assessment tokens fail loudly. Mid-call checkpoint stubs are **telemetry-only**; learners never see stub mid-scores as a successful grade. `onComplete` / `roleplay:complete` fire only after a successful `rubric:final`.
 
 ---
 
@@ -106,27 +123,27 @@ Invalid packages, incomplete rubric scores, and missing assessment tokens fail l
 
 ### 4.1 Dual-mode policy overlays
 
-Platform-owned mode policies are appended to NPC system prompts and **win on conflict** with package instructions:
+Platform-owned mode policies append to NPC system prompts and **win on conflict** with package instructions:
 
-- **Practice** — more conversational rope, recovery space for thin answers, still in character (no labeled checklists spoken aloud).
+- **Practice** — conversational rope, recovery space for thin answers, still in character (no labeled checklists spoken aloud).
 - **Assessment** — short clarifiers only, no coaching or framework tutoring, brief wrap-up when answers stay vague.
 
-Packages may supply `modeOverrides` for persona/instructions per mode without duplicating the whole scenario.
+Packages may supply `modeOverrides` for persona/instructions per mode without duplicating the whole scenario—**policy as product**, not prompt spaghetti.
 
 ### 4.2 Checkpoints as formative scaffolding
 
-Checkpoints group rubric criteria into pedagogical beats (e.g. “Discovery” → situation/problem/implication). Completing a checkpoint emits `rubric:partial` for host telemetry and can surface hints in practice—supporting **scaffolded rehearsal** without contaminating the summative scorecard.
+Checkpoints group rubric criteria into pedagogical beats (e.g. “Discovery” → situation/problem/implication). Completing a checkpoint emits `rubric:partial` for host telemetry and can surface hints in practice—scaffolded rehearsal without contaminating the summative scorecard.
 
 ### 4.3 Rubric-first scoring pipeline
 
-Final scoring is a two-pass AI pipeline on the server:
+Final scoring is a **two-pass AI pipeline** on the server:
 
-1. **Criterion scoring (Jev / OpenRouter Decisions API)** — each rubric criterion mapped to a structured decision; scores drip to the client as `rubric:criterion` for progressive UI.
-2. **Coach prose (chat completion)** — locked numeric scores are held fixed while a second pass writes summary, strengths, evidence quotes, and try-next guidance.
+1. **Criterion scoring (Jev / OpenRouter Decisions API)** — each rubric criterion → structured decision; scores drip as `rubric:criterion` for progressive UI.
+2. **Coach prose (chat completion)** — locked numeric scores stay fixed while a second pass writes summary, strengths, evidence quotes, and try-next guidance.
 
-Completeness is asserted (`assertCompleteFinalScores`): every criterion present and in-scale, or grading fails and the learner can **Retry grading** on the same transcript (no forced replay of the call). That separates **performance capture** from **grading reliability**—important for fair assessment UX.
+Completeness is asserted (`assertCompleteFinalScores`): every criterion present and in-scale, or grading fails and the learner can **Retry grading** on the same transcript (no forced replay). That separates **performance capture** from **grading reliability**.
 
-Post-score **debrief coach** (`POST /api/debrief`) explains the attempt only; it refuses re-grades and NPC replay, preserving assessment integrity.
+Post-score **debrief coach** (`POST /api/debrief`) explains the attempt only; it refuses re-grades and NPC replay—preserving assessment integrity after the gate closes.
 
 ### 4.4 Attempt discipline
 
@@ -145,21 +162,21 @@ Single-active-tab guard (take over / start new) prevents split-brain attempts.
 
 ### 5.1 Turn brain
 
-`POST /api/turn` streams NPC responses. Prompt construction lives in core (`buildTurnMessages`): package instructions, mode overlay, scenario context, hidden facts for the model, and transcript—keeping authoring and runtime prompts versionable and testable.
+`POST /api/turn` streams NPC responses. Prompt construction lives in core (`buildTurnMessages`): package instructions, mode overlay, scenario context, hidden facts, transcript—keeping authoring and runtime prompts **versionable and testable**.
 
 ### 5.2 Voice UX without a WebRTC room
 
 Voice is **browser-local media** + HTTP speech APIs:
 
-- Center volume-reactive orb, Meet-style Mute · Settings · End.
+- Center volume-reactive orb; Meet-style Mute · Settings · End.
 - Captions by default; ephemeral “You:” line for turn confirmation.
 - Diagnosable error codes (`MIC_DENIED`, `INSECURE_CONTEXT`, `VOICE_NETWORK_BLOCKED`, …) with fix steps and **Retry voice / Continue in chat**.
 
-Media transport (`voice.provider: browser | none`) is deliberately decoupled from STT/TTS vendors so speech quality and call UX can evolve independently.
+Media transport (`voice.provider: browser | none`) is deliberately decoupled from STT/TTS vendors so speech quality and call UX evolve independently.
 
 ### 5.3 Chat parity
 
-Chat and voice share the same session controller and scoring path. Format is either declared by the host or chosen explicitly—never silently defaulted—so modality choice remains a conscious UX decision.
+Chat and voice share the same session controller and scoring path. Format is host-declared or explicitly chosen—**never silently defaulted**—so modality remains a conscious UX decision.
 
 ---
 
@@ -196,7 +213,7 @@ Top-level embed integrates BreatheCode login and shared cookie semantics for `.4
 | **Deliberate practice** | Realistic NPC + hidden facts; goals/constraints; time pressure |
 | **Formative feedback** | Hints, practice policy, progressive criterion drip, debrief coach |
 | **Criterion-referenced assessment** | Weighted rubrics, level descriptors, pass rules (`minOverall`) |
-| **Constructive alignment** | Checkpoints and criteria authored from the same methodology template |
+| **Constructive alignment** | Checkpoints and criteria from the same methodology template |
 | **Authentic performance** | Chat or voice performance tasks, not multiple-choice proxies |
 | **Integrity** | Assessment non-resume, no mid-score as final, debrief cannot re-grade |
 
@@ -208,7 +225,7 @@ SPIN Selling ships as the completeness reference (methodology + fixture), establ
 
 - **Contract validation** at the boundary (Zod) for config, packages, fences, and rubric results.
 - **Secrets** stay server-side (`OPENROUTER_API_KEY`, `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY`); the browser talks only to the embed API.
-- **Streaming** (token deltas, NDJSON score progress) for perceived latency without Edge-only assumptions—brain runs on Vercel Node/Fluid Compute.
+- **Streaming** (token deltas, NDJSON score progress) for perceived latency—brain on Vercel Node/Fluid Compute.
 - **i18n** — `en` / `es` for UI and speech locale, with optional host lock.
 - **Agent skills** in-repo (`.agents/skills/`) document how to add methodologies/fixtures so content scale does not erode invariants.
 
@@ -219,8 +236,8 @@ SPIN Selling ships as the completeness reference (methodology + fixture), establ
 From an engineering-hiring lens, Roleplay demonstrates:
 
 1. **Domain-driven boundaries** — a testable core separated from React and cloud I/O.
-2. **Productized AI** — prompts, scoring, and mode policy treated as versioned product logic, not one-off chat wrappers.
-3. **Assessment literacy** — formative vs. summative behaviors encoded in persistence, auth, NPC policy, and completion contracts.
+2. **Productized AI** — prompts, scoring, and mode policy as versioned product logic, not one-off chat wrappers.
+3. **Assessment literacy** — formative vs summative behaviors encoded in persistence, auth, NPC policy, and completion contracts.
 4. **Integration pragmatism** — fences, iframe protocol, and native mount for LMS/LearnPack distribution.
 5. **Operational clarity** — diagnosable voice failures, fail-closed grading, progressive score UX without lying about stub scores.
 
@@ -230,10 +247,11 @@ From an engineering-hiring lens, Roleplay demonstrates:
 
 | Doc | Audience |
 |-----|----------|
-| [README.md](README.md) | Quick start, packages, voice/auth notes |
-| [docs/learnpack-assessment-component.md](docs/learnpack-assessment-component.md) | Fence contract, grading, locked edge cases |
-| [docs/adding-methodologies-and-fixtures.md](docs/adding-methodologies-and-fixtures.md) | Content authoring workflow |
-| `.agents/skills/roleplay-add-methodology-or-fixture/` | Agent playbook for shipping new frameworks |
+| [product.md](product.md) | PM product context, personas, JTBD |
+| [../README.md](../README.md) | Quick start, packages, voice/auth notes |
+| [../docs/learnpack-assessment-component.md](../docs/learnpack-assessment-component.md) | Fence contract, grading, locked edge cases |
+| [../docs/adding-methodologies-and-fixtures.md](../docs/adding-methodologies-and-fixtures.md) | Content authoring workflow |
+| `../.agents/skills/roleplay-add-methodology-or-fixture/` | Agent playbook for shipping new frameworks |
 
 ---
 
